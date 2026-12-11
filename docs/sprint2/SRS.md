@@ -68,19 +68,18 @@ RescueBite enables verified local bakeries, cafes, and grocery stores to list en
 
 ---
 
-## 7. Business Rules (`BR-01` – `BR-08`)
+## ## 7. Business Rules (`BR-01` – `BR-08`)
 
 | Rule ID | Business Rule | Enforced At |
 |---|---|---|
-| **BR-01** | **Zero Mystery Box:** `POST /listings` must contain `items` with at least 1 explicit item (`minItems: 1`). | `api/openapi.yaml`, Listing Service |
-| **BR-02** | **Store Approval Gate:** Only stores with `isApproved = true` may publish listings (`403 STORE_NOT_APPROVED`). | Store Guard, Listing Service |
-| **BR-03** | **Valid Delivery Window:** `deliveryEnd` must be strictly greater than `deliveryStart` (`400 INVALID_PICKUP_INTERVAL`). | Request Validation |
-| **BR-04** | **Atomic Stock Lock:** `POST /orders` decrements `availableListingQuantity` atomically; depletion returns `409 LISTING_SOLD_OUT`. | Order Repository Transaction |
-| **BR-05** | **Sequential Order Lifecycle:** Store preparation follows `PLACED -> PREPARING -> READY_FOR_COURIER` (`409 INVALID_STATUS_TRANSITION`). | Order State Machine |
-| **BR-06** | **Atomic Courier Claim:** First courier claims `READY_FOR_COURIER` -> `IN_DELIVERY`; concurrent claims get `409 DELIVERY_ALREADY_CLAIMED`. | Delivery Repository Transaction |
-| **BR-07** | **Single-Use QR & Window Check:** `verify-qr` rejects reused tokens (`409 INVALID_QR_VERIFICATION`) or expired windows (`409 EXPIRED_DELIVERY_WINDOW`). | Delivery & QR Service |
-| **BR-08** | **Delivered-Only Impact Metrics:** `GET /metrics/food-waste` aggregates strictly `DELIVERED` orders (`CO2 = weight * 2.5`). | Metrics Service |
-
+| **BR-01** | **Zero Mystery Box:** `POST /listings` must contain `items` with at least 1 explicit item (`minItems: 1`). | `api/openapi.yaml`, Listing Service (`TC-UNIT-01`) |
+| **BR-02** | **Dual Quantity Modeling:** `initialListingQuantity` / `availableListingQuantity` tracks bundle stock independently from `items[].quantity` (item count per bundle). | Listing Entity (`TC-UNIT-02`) |
+| **BR-03** | **Store Approval Gate:** Only stores with `isApproved = true` may publish listings (`403 STORE_NOT_APPROVED`). | Store Guard (`TC-INT-01`) |
+| **BR-04** | **Valid Delivery Window:** `deliveryEnd` must be strictly greater than `deliveryStart` and not in the past (`400 INVALID_PICKUP_INTERVAL`). | Request Validation (`TC-UNIT-03`) |
+| **BR-05** | **Atomic Stock & Courier Lock:** `POST /orders` decrements stock atomically (`409 LISTING_SOLD_OUT`), and `POST /deliveries/{id}/claim` assigns one courier (`409 DELIVERY_ALREADY_CLAIMED`). | Repository Transactions (`TC-INT-02`, `TC-INT-03`) |
+| **BR-06** | **Sequential Order Lifecycle:** Store preparation follows `PLACED -> PREPARING -> READY_FOR_COURIER` (`409 INVALID_STATUS_TRANSITION`). | Order State Machine (`TC-UNIT-04`) |
+| **BR-07** | **Single-Use QR & Window Check:** `verify-qr` rejects reused/forged tokens (`409 INVALID_QR_VERIFICATION`) or expired windows (`409 EXPIRED_DELIVERY_WINDOW`). | Delivery & QR Service (`TC-UNIT-05..07`) |
+| **BR-08** | **Delivered-Only Impact Metrics:** `GET /metrics/food-waste` aggregates strictly `DELIVERED` orders (`CO2 = weight * 2.5`). | Metrics Service (`TC-UNIT-08`) |
 ---
 
 ## 8. End-to-End Traceability Matrix
