@@ -93,3 +93,91 @@ def test_invalid_token_rejected_without_mutating_order():
     assert response.status_code == 409
     assert response.json()["code"] == "INVALID_QR_VERIFICATION"
     assert orders_db[ORDER_ID]["status"] == "IN_DELIVERY"
+
+# Sprint 3, Task 6: additional US-07 QR verification acceptance tests.
+
+def test_expired_delivery_window_rejected():
+    now = datetime.now(timezone.utc)
+    with db_lock:
+        orders_db[ORDER_ID] = order_fixture(
+            deliveryStart=utc_string(now - timedelta(hours=2)),
+            deliveryEnd=utc_string(now - timedelta(hours=1)),
+        )
+    response = verify()
+    assert response.status_code == 409
+    assert response.json()["code"] == "EXPIRED_DELIVERY_WINDOW"
+    assert orders_db[ORDER_ID]["status"] == "IN_DELIVERY"
+    assert orders_db[ORDER_ID]["isRedeemed"] is False
+
+
+def test_delivery_before_window_is_rejected():
+    now = datetime.now(timezone.utc)
+    with db_lock:
+        orders_db[ORDER_ID] = order_fixture(
+            deliveryStart=utc_string(now + timedelta(hours=1)),
+            deliveryEnd=utc_string(now + timedelta(hours=2)),
+        )
+    response = verify()
+    assert response.status_code == 409
+    assert response.json()["code"] == "EXPIRED_DELIVERY_WINDOW"
+    assert orders_db[ORDER_ID]["status"] == "IN_DELIVERY"
+
+
+def test_unassigned_courier_cannot_verify_delivery():
+    response = verify(headers=jwt_headers(courier="CR-NOT-ASSIGNED"))
+    assert response.status_code == 403
+    assert response.json()["code"] == "UNAUTHORIZED_COURIER"
+    assert orders_db[ORDER_ID]["status"] == "IN_DELIVERY"
+
+
+def test_non_courier_role_cannot_verify_delivery():
+    response = verify(headers=jwt_headers(role="CUSTOMER"))
+    assert response.status_code == 403
+    assert response.json()["code"] == "UNAUTHORIZED_COURIER"
+    assert orders_db[ORDER_ID]["isRedeemed"] is False
+
+
+def test_missing_authorization_header_is_rejected():
+    response = verify(headers={})
+    assert response.status_code == 401
+    assert response.json()["code"] == "UNAUTHORIZED"
+    assert orders_db[ORDER_ID]["status"] == "IN_DELIVERY"
+
+
+def test_nonexistent_order_returns_404():
+    response = verify(order_id="ORD-DOES-NOT-EXIST")
+    assert response.status_code == 404
+    assert response.json()["code"] == "NOT_FOUND"
+
+
+def test_empty_qr_token_is_rejected():
+    response = verify(token="")
+    assert response.status_code == 400
+    assert response.json()["code"] == "VALIDATION_ERROR"
+    assert orders_db[ORDER_ID]["isRedeemed"] is False
+
+
+def test_previously_redeemed_qr_is_rejected():
+    with db_lock:
+        orders_db[ORDER_ID]["isRedeemed"] = True
+    response = verify()
+    assert response.status_code == 409
+    assert response.json()["code"] == "INVALID_QR_VERIFICATION"
+    assert orders_db[ORDER_ID]["status"] == "IN_DELIVERY"
+
+
+def test_invalid_delivery_window_timestamp_is_rejected():
+    with db_lock:
+        orders_db[ORDER_ID]["deliveryEnd"] = "not-a-date"
+    response = verify()
+    assert response.status_code == 409
+    assert response.json()["code"] == "EXPIRED_DELIVERY_WINDOW"
+    assert orders_db[ORDER_ID]["status"] == "IN_DELIVERY"
+
+
+def test_concurrent_verification_succeeds_only_once():
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(lambda _: verify().status_code, range(2)))
+    assert sorted(results) == [200, 409]
+    assert orders_db[ORDER_ID]["status"] == "DELIVERED"
+    assert orders_db[ORDER_ID]["isRedeemed"] is True
