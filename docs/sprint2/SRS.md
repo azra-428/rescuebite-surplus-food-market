@@ -54,3 +54,45 @@ RescueBite enables verified local bakeries, cafes, and grocery stores to list en
 ## 5. Assumptions & Dependencies
 * **Assumptions:** Merchants accurately declare food weights, quantities, and allergens; customers and couriers have internet-enabled devices capable of displaying/scanning QR codes.
 * **Dependencies:** Availability of geolocation coordinates for radius filtering, sandbox payment gateway uptime for order creation, and adherence to the OpenAPI 3.1.0 specification across frontend and backend teams.
+  ---
+
+## 6. Domain Definitions (Glossary)
+
+| Term | Definition |
+|---|---|
+| **Transparent Surplus Listing** | A food listing that explicitly itemizes every food item (`items[]` with `minItems: 1`), quantity, unit, allergen list, and discounted price. Mystery/surprise boxes are strictly prohibited. |
+| **Available Listing** | A listing with `status = AVAILABLE`, `availableListingQuantity >= 1`, and an unexpired `[deliveryStart, deliveryEnd)` window. |
+| **Dual Quantity Model** | Separation between `initialListingQuantity` / `availableListingQuantity` (sellable bundle stock) and `items[].quantity` (exact item count inside each bundle). |
+| **Dynamic Single-Use QR Token** | An HMAC-signed `deliveryQrToken` generated at order placement (`PLACED`), valid only while `status = IN_DELIVERY` and within `[deliveryStart, deliveryEnd)`. Invalidated immediately upon `DELIVERED`. |
+| **Rescued Food Weight** | Cumulative `totalWeightKg` summed exclusively from orders in `DELIVERED` state. |
+
+---
+
+## 7. Business Rules (`BR-01` – `BR-08`)
+
+| Rule ID | Business Rule | Enforced At |
+|---|---|---|
+| **BR-01** | **Zero Mystery Box:** `POST /listings` must contain `items` with at least 1 explicit item (`minItems: 1`). | `api/openapi.yaml`, Listing Service |
+| **BR-02** | **Store Approval Gate:** Only stores with `isApproved = true` may publish listings (`403 STORE_NOT_APPROVED`). | Store Guard, Listing Service |
+| **BR-03** | **Valid Delivery Window:** `deliveryEnd` must be strictly greater than `deliveryStart` (`400 INVALID_PICKUP_INTERVAL`). | Request Validation |
+| **BR-04** | **Atomic Stock Lock:** `POST /orders` decrements `availableListingQuantity` atomically; depletion returns `409 LISTING_SOLD_OUT`. | Order Repository Transaction |
+| **BR-05** | **Sequential Order Lifecycle:** Store preparation follows `PLACED -> PREPARING -> READY_FOR_COURIER` (`409 INVALID_STATUS_TRANSITION`). | Order State Machine |
+| **BR-06** | **Atomic Courier Claim:** First courier claims `READY_FOR_COURIER` -> `IN_DELIVERY`; concurrent claims get `409 DELIVERY_ALREADY_CLAIMED`. | Delivery Repository Transaction |
+| **BR-07** | **Single-Use QR & Window Check:** `verify-qr` rejects reused tokens (`409 INVALID_QR_VERIFICATION`) or expired windows (`409 EXPIRED_DELIVERY_WINDOW`). | Delivery & QR Service |
+| **BR-08** | **Delivered-Only Impact Metrics:** `GET /metrics/food-waste` aggregates strictly `DELIVERED` orders (`CO2 = weight * 2.5`). | Metrics Service |
+
+---
+
+## 8. End-to-End Traceability Matrix
+
+| SRS FR | User Story | OpenAPI Operation | Figma Screen | Architecture / UML | Test Case ID |
+|---|---|---|---|---|---|
+| **FR-01** | `US-01` | `PATCH /admin/stores/{storeId}/approve` | `AdminPanel.png` | `c4-component.png`, `uml-class.png` | `TC-INT-01` |
+| **FR-02** | `US-02` | `POST /listings` | `CreateOffer.png` | `c4-component.png`, `uml-class.png` | `TC-UNIT-01..03` |
+| **FR-03** | `US-03` | `GET /listings`, `GET /listings/{id}` | `Home.png`, `OfferList.png` | `c4-component.png` | `TC-UI-01` |
+| **FR-04** | `US-04` | `POST /orders` | `OfferList.png`, `ClaimOffer.png` | `c4-component.png` (409 Lock) | `TC-INT-02` |
+| **FR-05** | `US-05` | `PATCH /orders/{orderId}/status` | `ClaimOffer.png` | `uml-class.png` (Order State) | `TC-UNIT-04` |
+| **FR-06** | `US-06` | `GET /deliveries/available`, `POST /deliveries/{id}/claim` | `ClaimOffer.png` | `c4-component.png` (409 Claim) | `TC-INT-03` |
+| **FR-07** | `US-07` | `POST /deliveries/{orderId}/verify-qr` | `ClaimOffer.png` | `c4-component.png` (QR Verify) | `TC-UNIT-05..07` |
+| **FR-08** | `US-08` | `GET /metrics/food-waste` | `Home.png`, `AdminPanel.png` | `uml-class.png` (`FoodWasteMetrics`) | `TC-UNIT-08` |
+| **FR-09** | `US-05` | `GET /orders/{orderId}` | `ClaimOffer.png` | `c4-container.png` (Notification) | `TC-UI-01` |

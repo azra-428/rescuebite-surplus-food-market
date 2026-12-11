@@ -6,7 +6,7 @@
 **Team Number:** Team 13  
 **Academic Term:** 2025-2026 Academic Year | Sprint 1  
 **Sprint Weight:** 15% of Overall Course Grade  
-**GitHub Repository:** `https://github.com/macig102/rescuebite-surplus-food-market`  
+**GitHub Repository:** `https://github.com/azra-428/rescuebite-surplus-food-market`  
 **Sprint 1 Release Tag:** `v0.1.0-sprint1`  
 
 ---

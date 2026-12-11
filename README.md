@@ -7,7 +7,7 @@
 - **Team Number:** Team 13
 - **Academic Term:** 2025-2026 Academic Year
 - **Course:** SENG 321 - Software Engineering Project
-- **GitHub Repository:** `https://github.com/macig102/rescuebite-surplus-food-market`
+- **GitHub Repository:** `https://github.com/azra-428/rescuebite-surplus-food-market`
 - **Sprint 1 Release Tag:** `v0.1.0-sprint1`
 
 | Student ID | Full Name | Official Role Title (BM321 Rubric) | Primary Responsibility | Required Outputs & Tasks |
@@ -37,6 +37,13 @@
 - 🧑‍💻 **Individual Contributions & GitHub Tracking:** [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md)
 
 ---
+## 📦 Sprint 2 Deliverables & Release
+- **Release Tag:** [v0.2.0-sprint2](https://github.com/azra-428/rescuebite-surplus-food-market/releases/tag/v0.2.0-sprint2)
+- **Software Requirements Specification (SRS):** [`docs/sprint2/SRS.md`](docs/sprint2/SRS.md)
+- **Product Backlog:** [`docs/sprint2/Backlog.md`](docs/sprint2/Backlog.md)
+- **Non-Functional Requirements (NFR):** [`docs/sprint2/NFR.md`](docs/sprint2/NFR.md)
+- **Quality Audit & Test Plan:** [`docs/sprint2/quality.md`](docs/sprint2/quality.md)
+- **Agile & RACI Governance:** [`docs/sprint2/AGILE_AND_RACI_GOVERNANCE.md`](docs/sprint2/AGILE_AND_RACI_GOVERNANCE.md)
 
 ## 🚀 Sprint 3 MVP — Run & Test Instructions
 
