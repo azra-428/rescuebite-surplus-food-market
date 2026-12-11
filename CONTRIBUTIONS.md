@@ -66,11 +66,12 @@ This document outlines the individual contributions, GitHub tracking history, Is
   * Defined test scenarios covering boundary conditions, input validation failures (HTTP 400), unapproved merchant restrictions (HTTP 403), and concurrency conflicts (HTTP 409).
   * Formulated Doorstep Dynamic QR Verification (US-07) testing scenarios and failure conditions.
   * Executed the Sprint 1 Quality & Evidence Audit against the course submission checklist.
-* **Sprint 2 Assigned Responsibilities (`v0.2.0-sprint2` - B3 & B6):**
+* **Sprint 2 Contributions (`v0.2.0-sprint2` - B3 & B6 - Completed):**
   * Non-Functional Requirements (NFR) and Quality-Measure Specifications (`docs/sprint2/NFR.md`) and Sprint 2 Quality Audit & Test Plan (`docs/sprint2/quality.md`).
 * **Traceability Links:**
   * **Sprint 1 GitHub Issue:** [Issue #6 - Acceptance Criteria & Quality Assurance Audit](https://github.com/azra-428/rescuebite-surplus-food-market/issues/6)
-  * **Sprint 2 GitHub Issue & Branch:** `Issue #11 - Non-Functional Requirements & Quality Measures` (`feature/11-nfr-quality-measures`) & `Issue #15 - Sprint 2 Quality Audit`
+  * **Sprint 2 GitHub Issues & Branch:** `Issue #19 - Non-Functional Requirements & Quality Measures` (`feature/19-nfr-quality-measures`) & `Issue #23 - Sprint 2 Quality Audit`
+
 
 ---
 
