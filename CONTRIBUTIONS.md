@@ -57,8 +57,8 @@ This document outlines the individual contributions, GitHub tracking history, Is
   * Co-authored the **Sprint 2 Quality Audit, Test Plan & Revised Definition of Done (DoD) Report** ([`docs/sprint2/quality.md`](docs/sprint2/quality.md)) alongside QA Engineer Tuğçe Ertem (**B6**).
 * **Traceability Links:**
   * **Sprint 1 GitHub Issue:** [Issue #9 - Agile Sprint Board & RACI Administration](https://github.com/azra-428/rescuebite-surplus-food-market/issues/9)
-  * **Sprint 2 GitHub Issue & Branch:** `SCRUM-02 - Sprint 2 RACI Matrix, Agile Board & Refined Backlog` (`feature/SCRUM-02-sprint2-agile-backlog`)
-  * **Pull Request & Commits:** Verified in repository history under `https://github.com/azra-428/rescuebite-surplus-food-market`.
+  * **Sprint 2 GitHub Issues & Branch:** [Issue #20 - Sprint 2 RACI Matrix & Agile Process Governance](https://github.com/azra-428/rescuebite-surplus-food-market/issues/20) & [Issue #23 - Sprint 2 Quality Audit, Test Plan & Revised DoD Review](https://github.com/azra-428/rescuebite-surplus-food-market/issues/23) (`feature/SCRUM-02-sprint2-agile-backlog`) — **Completed**
+  * **Pull Requests & Commits:** [PR #16](https://github.com/azra-428/rescuebite-surplus-food-market/pull/16) & [PR #27](https://github.com/azra-428/rescuebite-surplus-food-market/pull/27) merged into `develop` and released in `v0.2.0-sprint2`.
 
 ---
 
