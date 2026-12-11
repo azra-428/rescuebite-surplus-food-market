@@ -1,3 +1,7 @@
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from src.routes import metrics
 from src.services.metrics_service import calculate_food_waste_metrics
 
 
@@ -29,3 +33,14 @@ def test_returns_zeros_when_no_orders_are_delivered():
         "totalRescuedWeightKg": 0.0,
         "co2EmissionsPreventedKg": 0.0,
     }
+
+
+def test_get_food_waste_metrics_endpoint():
+    app = FastAPI()
+    app.include_router(metrics.router)
+    client = TestClient(app)
+
+    response = client.get("/v1/metrics/food-waste")
+
+    assert response.status_code == 200
+    assert "totalDeliveredOrders" in response.json()
