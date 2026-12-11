@@ -45,7 +45,27 @@
 - **Quality Audit & Test Plan:** [`docs/sprint2/quality.md`](docs/sprint2/quality.md)
 - **Agile & RACI Governance:** [`docs/sprint2/AGILE_AND_RACI_GOVERNANCE.md`](docs/sprint2/AGILE_AND_RACI_GOVERNANCE.md)
 
+## 🚀 Sprint 3 MVP — Run & Test Instructions
+
+### Run with Docker (One-Command Startup)
+```bash
+docker compose up --build
+```
+The API will be available at `http://localhost:8000` (interactive Swagger docs: `http://localhost:8000/docs`).
+
+### Run Locally (Python 3.11+)
+```bash
+pip install -r requirements.txt
+uvicorn src.main:app --reload --port 8000
+```
+
+### Run Automated Unit Tests & Coverage Report
+```bash
+PYTHONPATH=. pytest --cov=src --cov-fail-under=50 --cov-report=term-missing
+```
+
 ---
+
 ## 🎨 Sprint 2 UI/UX Design & User-Flow Deliverables (Task B-4)
 - **Assignee:** Muhammed Fatih Ağaç (*Implementation and Integration Engineer*)
 - **Figma Project:** [RescueBite UI on Figma](https://www.figma.com/design/YqnIJn9K1PqsI2ZgTn2QHu/RescueBite-UI?node-id=0-1&t=RQDhqyHRI2qhTiVm-1) *(View-Only Link)*
