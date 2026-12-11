@@ -86,11 +86,11 @@ This document outlines the individual contributions, GitHub tracking history, Is
   * Configured GitHub repository governance rules prohibiting direct pushes to `main` and `develop`.
   * Managed Sprint 1 release packaging and version tagging workflow (`v0.1.0-sprint1`).
   * Prepared initial repository infrastructure for future CI/CD pipeline integration.
-* **Sprint 2 Assigned Responsibilities (`v0.2.0-sprint2` - A4, A5, B7):**
+* **Sprint 2 Contributions (`v0.2.0-sprint2` - A4, A5, B7 - Completed):**
   * Branch protection ruleset verification (`protect-main`), CI pipeline configuration, and Sprint 2 release packaging (`v0.2.0-sprint2`).
 * **Traceability Links:**
   * **Sprint 1 GitHub Issue:** [Issue #5 - Git-Flow Policy, Repository Governance & Templates](https://github.com/azra-428/rescuebite-surplus-food-market/issues/5)
-  * **Sprint 2 GitHub Issue & Branch:** `Issue #16 - Git-Flow Release Governance & v0.2.0-sprint2 Tag` (`release/v0.2.0-sprint2`)
+    * **Sprint 2 GitHub Issue & Release:** [Issue #24 - Sprint 2 Release Packaging & v0.2.0-sprint2 Tag](https://github.com/azra-428/rescuebite-surplus-food-market/issues/24) ([v0.2.0-sprint2](https://github.com/azra-428/rescuebite-surplus-food-market/releases/tag/v0.2.0-sprint2))
 
 ---
 
