@@ -1,0 +1,7 @@
+services:
+  rescuebite-api:
+    build: .
+    container_name: rescuebite-mvp
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
