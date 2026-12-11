@@ -40,7 +40,7 @@ This document outlines the individual contributions, GitHub tracking history, Is
   * Software Architecture Documentation, C4 Models (Context, Container, Component), and UML Diagrams (`docs/sprint2/architecture/`).
 * **Traceability Links:**
   * **Sprint 1 GitHub Issue:** [Issue #3 - OpenAPI 3.1.0 Contract & System Architecture](https://github.com/azra-428/rescuebite-surplus-food-market/issues/3)
-  * **Sprint 2 GitHub Issue & Branch:** `Issue #13 - Software Architecture, C4 Models & UML Diagrams` (`feature/13-c4-uml-architecture`)
+  * **Sprint 2 GitHub Issue:** `Issue #13 - Software Architecture, C4 Models & UML Diagrams` (`feature/13-c4-uml-architecture`)
 
 ---
 
@@ -74,7 +74,7 @@ This document outlines the individual contributions, GitHub tracking history, Is
   * Non-Functional Requirements (NFR) and Quality-Measure Specifications (`docs/sprint2/NFR.md`) and Sprint 2 Quality Audit & Test Plan (`docs/sprint2/quality.md`).
 * **Traceability Links:**
   * **Sprint 1 GitHub Issue:** [Issue #6 - Acceptance Criteria & Quality Assurance Audit](https://github.com/azra-428/rescuebite-surplus-food-market/issues/6)
-  * **Sprint 2 GitHub Issue & Branch:** `Issue #11 - Non-Functional Requirements & Quality Measures` (`feature/11-nfr-quality-measures`) & `Issue #15 - Sprint 2 Quality Audit`
+  * **Sprint 2 GitHub Issue:** `Issue #11 - Non-Functional Requirements & Quality Measures` (`feature/11-nfr-quality-measures`) & `Issue #15 - Sprint 2 Quality Audit`
 
 ---
 
@@ -105,5 +105,5 @@ This document outlines the individual contributions, GitHub tracking history, Is
   * Repository collaborator administration, `develop` branch configuration, and Figma UI/UX Prototypes & User-Flow Diagrams (`docs/sprint2/design/`).
 * **Traceability Links:**
   * **Sprint 1 GitHub Issue:** Linked feature development and integration tasks.
-  * **Sprint 2 GitHub Issue & Branch:** `Issue #14 - Figma UI/UX Prototypes & Actor User-Flow Diagrams` (`feature/14-figma-ui-userflows`)
+  * **Sprint 2 GitHub Issue:** `Issue #22 - Figma UI/UX Prototypes & Actor User-Flow Diagrams — Completed`
   * **Pull Request & Commits:** Verified in repository history under `https://github.com/azra-428/rescuebite-surplus-food-market`.
