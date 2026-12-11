@@ -7,20 +7,24 @@ This document outlines the individual contributions, GitHub tracking history, Is
 
 ----
 
-### 1. Zeynep Bozdemir (230203005)
+### ### 1. Zeynep Bozdemir (230203005)
 * **GitHub Username:** `zeynepbozdemirrr`
 * **Project Role:** Product Owner and Requirements Engineer
 * **Sprint 1 Contributions (`v0.1.0-sprint1` - Completed):**
   * Led requirements engineering and established the product vision for transparent surplus food listings.
   * Authored the Project Proposal, including problem evidence (UNEP and Turkey food waste statistics), stakeholder definitions, transparent listing solution, and risk mitigations.
   * Established the Epic > Feature > Story > Task hierarchy for the Product Backlog and defined backlog prioritization, Definition of Ready (DoR), and Definition of Done (DoD).
-  * Owned requirements and scope definition for Food Waste Rescued Metrics (US-08).
-* **Sprint 2 Assigned Responsibilities (`v0.2.0-sprint2` - B1 & B2):**
-  * Detailed Software Requirements Specification (`docs/sprint2/SRS.md`) and Refined Product Backlog (`docs/sprint2/Backlog.md`).
-  * Peer review and merge verification of Sprint 2 Agile & RACI governance ([PR #16](https://github.com/macig102/rescuebite-surplus-food-market/pull/16)).
+  * Owned requirements and scope definition for Food Waste Rescued Metrics (`US-08`).
+* **Sprint 2 Contributions (`v0.2.0-sprint2` - Completed):**
+  * Authored the Detailed Software Requirements Specification ([`docs/sprint2/SRS.md`](docs/sprint2/SRS.md)), including `FR-01`–`FR-09`, Domain Glossary, Business Rules (`BR-01`–`BR-08`), and End-to-End Traceability Matrix.
+  * Authored the Refined Product Backlog ([`docs/sprint2/Backlog.md`](docs/sprint2/Backlog.md)) covering `US-01`–`US-17` with Gherkin acceptance criteria, story points, dependencies, and owners.
+  * Peer review and merge verification of Sprint 2 Agile & RACI governance ([PR #16](https://github.com/azra-428/rescuebite-surplus-food-market/pull/16)).
+* **Sprint 3 Contributions (`v0.3.0-sprint3` - Active):**
+  * Owned acceptance validation and business rule logic for Food Waste Rescue Metrics (`US-08` / `GET /metrics/food-waste`).
+  * Executed MVP User Acceptance Testing (`US-01`–`US-08`) and authored `docs/sprint3/SPRINT3_ACCEPTANCE_REPORT.md`.
 * **Traceability Links:**
   * **Sprint 1 GitHub Issue:** [Issue #4 - Project Proposal & Requirements Definition](https://github.com/azra-428/rescuebite-surplus-food-market/issues/4)
-  * **Sprint 2 GitHub Issue & Branch:** `Issue #10 - Detailed SRS & Refined Product Backlog` (`feature/10-srs-refined-backlog`)
+  * **Sprint 2 GitHub Issue:** [Issue #18 - Detailed SRS & Refined Product Backlog](https://github.com/azra-428/rescuebite-surplus-food-market/issues/18)
 
 ---
 
