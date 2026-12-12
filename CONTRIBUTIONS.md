@@ -37,7 +37,7 @@ This document outlines the individual contributions, GitHub tracking history, Is
 - **Traceability Links:**
   - **Sprint 1 Issue & PR:** [Issue #3](https://github.com/azra-428/rescuebite-surplus-food-market/issues/3) ([PR #2](https://github.com/azra-428/rescuebite-surplus-food-market/pull/2))
   - **Sprint 2 Issue & PRs:** [Issue #21](https://github.com/azra-428/rescuebite-surplus-food-market/issues/21) ([PR #33](https://github.com/azra-428/rescuebite-surplus-food-market/pull/33), [PR #34](https://github.com/azra-428/rescuebite-surplus-food-market/pull/34), [PR #54](https://github.com/azra-428/rescuebite-surplus-food-market/pull/54))
-  - **Sprint 3 Issues & PRs:** [Issue #41](https://github.com/azra-428/rescuebite-surplus-food-market/issues/41), [Issue #43](https://github.com/azra-428/rescuebite-surplus-food-market/issues/43) ([PR #59](https://github.com/azra-428/rescuebite-surplus-food-market/pull/59))
+  - **Sprint 3 Issues & PRs:** [Issue #41](https://github.com/azra-428/rescuebite-surplus-food-market/issues/41), [Issue #43](https://github.com/azra-428/rescuebite-surplus-food-market/issues/43) ([PR #59](https://github.com/azra-428/rescuebite-surplus-food-market/pull/59), [PR #77](https://github.com/azra-428/rescuebite-surplus-food-market/pull/77))
 
 ---
 
@@ -53,7 +53,7 @@ This document outlines the individual contributions, GitHub tracking history, Is
 - **Traceability Links:**
   - **Sprint 1 Issue:** [Issue #9](https://github.com/azra-428/rescuebite-surplus-food-market/issues/9)
   - **Sprint 2 Issues & PRs:** [Issue #20](https://github.com/azra-428/rescuebite-surplus-food-market/issues/20), [Issue #23](https://github.com/azra-428/rescuebite-surplus-food-market/issues/23) ([PR #16](https://github.com/azra-428/rescuebite-surplus-food-market/pull/16), [PR #27](https://github.com/azra-428/rescuebite-surplus-food-market/pull/27), [PR #52](https://github.com/azra-428/rescuebite-surplus-food-market/pull/52))
-  - **Sprint 3 Issues & PR Reviews:** [Issue #48](https://github.com/azra-428/rescuebite-surplus-food-market/issues/48), [Issue #49](https://github.com/azra-428/rescuebite-surplus-food-market/issues/49) (Reviewed & merged [PR #56](https://github.com/azra-428/rescuebite-surplus-food-market/pull/56), [PR #63](https://github.com/azra-428/rescuebite-surplus-food-market/pull/63), [PR #64](https://github.com/azra-428/rescuebite-surplus-food-market/pull/64), [PR #65](https://github.com/azra-428/rescuebite-surplus-food-market/pull/65), [PR #68](https://github.com/azra-428/rescuebite-surplus-food-market/pull/68), [PR #69](https://github.com/azra-428/rescuebite-surplus-food-market/pull/69))
+  - **Sprint 3 Issues & PRs:** [Issue #48](https://github.com/azra-428/rescuebite-surplus-food-market/issues/48), [Issue #49](https://github.com/azra-428/rescuebite-surplus-food-market/issues/49) (Authored cross-module 4A/4B integration & CI fix [PR #78](https://github.com/azra-428/rescuebite-surplus-food-market/pull/78); reviewed & merged [PR #56](https://github.com/azra-428/rescuebite-surplus-food-market/pull/56), [PR #63](https://github.com/azra-428/rescuebite-surplus-food-market/pull/63), [PR #64](https://github.com/azra-428/rescuebite-surplus-food-market/pull/64), [PR #65](https://github.com/azra-428/rescuebite-surplus-food-market/pull/65), [PR #68](https://github.com/azra-428/rescuebite-surplus-food-market/pull/68), [PR #69](https://github.com/azra-428/rescuebite-surplus-food-market/pull/69), [PR #72](https://github.com/azra-428/rescuebite-surplus-food-market/pull/72))
 
 ---
 

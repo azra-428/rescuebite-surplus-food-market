@@ -8,4 +8,4 @@ router = APIRouter(prefix="/v1/metrics", tags=["Metrics"])
 
 @router.get("/food-waste")
 def get_food_waste_metrics():
-    return calculate_food_waste_metrics(orders_db)
+    return calculate_food_waste_metrics(orders_db.values())
