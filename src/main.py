@@ -28,6 +28,7 @@ def ui_home():
 
 
 @app.get("/health", tags=["Health"])
+@app.get("/v1/health", include_in_schema=False)
 def health_check():
     return {
         "status": "ok",
