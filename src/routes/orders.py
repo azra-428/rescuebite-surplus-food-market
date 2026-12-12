@@ -1,61 +1,45 @@
-from typing import Optional
-
-from fastapi import APIRouter
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel
-
-from src.db import db_lock, orders_db
+import uuid
+from typing import Any, Dict
+from fastapi import APIRouter, HTTPException
+from src.db import db_lock, listings_db, orders_db
 
 router = APIRouter(prefix="/v1/orders", tags=["Orders"])
 
 
-class OrderStatusUpdate(BaseModel):
-    status: str
-    notes: Optional[str] = None
+@router.post("", status_code=201)
+def create_order(payload: Dict[str, Any]):
+    listing_id = payload.get("listingId")
+    quantity = int(payload.get("quantity", 1))
 
-
-def _problem(status: int, title: str, code: str, detail: str) -> JSONResponse:
-    return JSONResponse(
-        status_code=status,
-        media_type="application/problem+json",
-        content={"title": title, "status": status, "code": code, "detail": detail},
-    )
-
-
-@router.get("/{orderId}")
-def get_order(orderId: str):
-    """Return an order and its current lifecycle and delivery details."""
-    with db_lock:
-        order = orders_db.get(orderId)
-        if order is None:
-            return _problem(404, "Order Not Found", "NOT_FOUND", f"Order {orderId} was not found.")
-        return dict(order)
-
-
-@router.patch("/{orderId}/status")
-def update_order_status(orderId: str, update: OrderStatusUpdate):
-    """Apply the store preparation lifecycle transitions atomically."""
-    requested_status = update.status.strip().upper()
-    if requested_status not in {"PREPARING", "READY_FOR_COURIER"}:
-        return _problem(400, "Invalid Order Status", "VALIDATION_ERROR", "status must be PREPARING or READY_FOR_COURIER.")
+    if not listing_id or quantity < 1:
+        raise HTTPException(status_code=400, detail="Valid listingId and quantity are required")
 
     with db_lock:
-        order = orders_db.get(orderId)
-        if order is None:
-            return _problem(404, "Order Not Found", "NOT_FOUND", f"Order {orderId} was not found.")
+        listing = listings_db.get(listing_id)
+        if not listing:
+            raise HTTPException(status_code=404, detail="Listing not found")
 
-        current_status = order.get("status")
-        valid_transition = (
-            (current_status == "PLACED" and requested_status == "PREPARING")
-            or (current_status == "PREPARING" and requested_status == "READY_FOR_COURIER")
-        )
-        if not valid_transition:
-            return _problem(
-                409,
-                "Invalid Status Transition",
-                "INVALID_STATUS_TRANSITION",
-                f"Cannot transition order from {current_status} to {requested_status}.",
+        if listing["status"] != "AVAILABLE" or listing["availableListingQuantity"] < quantity:
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "LISTING_SOLD_OUT", "message": "Listing is sold out"},
             )
 
-        order["status"] = requested_status
-        return dict(order)
+        listing["availableListingQuantity"] -= quantity
+        if listing["availableListingQuantity"] == 0:
+            listing["status"] = "SOLD_OUT"
+
+        order_id = f"ORD-2026-{uuid.uuid4().hex[:6].upper()}"
+        qr_code = f"QR-{order_id}-{uuid.uuid4().hex[:6].upper()}"
+
+        new_order = {
+            "orderId": order_id,
+            "listingId": listing_id,
+            "quantity": quantity,
+            "status": "CONFIRMED",
+            "qrCode": qr_code,
+            "deliveryStatus": "UNASSIGNED",
+            "courierId": None,
+        }
+        orders_db[order_id] = new_order
+        return new_order
