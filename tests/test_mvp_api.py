@@ -159,3 +159,130 @@ def test_order_status_returns_404_for_unknown_order():
     response = client.patch("/v1/orders/ORD-MISSING/status", json={"status": "PREPARING"})
     assert response.status_code == 404
     assert response.json()["code"] == "NOT_FOUND"
+
+
+# --- Task 4A Core Transactional API Integration & Concurrency Tests ---
+
+
+def test_admin_store_approval_enforces_admin_role_and_updates_store():
+    from src.db import stores_db
+
+    stores_db["STR-UNAPPROVED"] = {
+        "storeId": "STR-UNAPPROVED",
+        "storeName": "Pending Bakery",
+        "isApproved": False,
+    }
+    try:
+        forbidden = client.patch("/v1/admin/stores/STR-UNAPPROVED/approve")
+        assert forbidden.status_code == 403
+        assert forbidden.json()["code"] == "FORBIDDEN"
+
+        missing = client.patch("/v1/admin/stores/STR-NOPE/approve", headers={"x-role": "ADMIN"})
+        assert missing.status_code == 404
+
+        approved = client.patch(
+            "/v1/admin/stores/STR-UNAPPROVED/approve",
+            headers={"x-role": "ADMIN"},
+            json={"isApproved": True},
+        )
+        assert approved.status_code == 200
+        assert approved.json()["isApproved"] is True
+    finally:
+        stores_db.pop("STR-UNAPPROVED", None)
+
+
+def test_create_listing_enforces_approved_store_and_transparent_items():
+    from src.db import stores_db
+
+    stores_db["STR-PENDING"] = {"storeId": "STR-PENDING", "isApproved": False}
+    try:
+        unapproved = client.post(
+            "/v1/listings",
+            json={
+                "storeId": "STR-PENDING",
+                "title": "Evening Bread",
+                "items": [{"itemName": "Sourdough", "quantity": 2, "unit": "loaf", "allergens": ["gluten"]}],
+            },
+        )
+        assert unapproved.status_code == 403
+        assert unapproved.json()["code"] == "STORE_NOT_APPROVED"
+
+        empty_items = client.post("/v1/listings", json={"title": "Mystery Bag", "items": []})
+        assert empty_items.status_code == 400
+        assert empty_items.json()["code"] == "VALIDATION_ERROR"
+
+        created = client.post(
+            "/v1/listings",
+            json={
+                "title": "Artisan Bakery Bundle",
+                "category": "BAKERY",
+                "availableListingQuantity": 2,
+                "estimatedWeightKg": 1.5,
+                "discountedPrice": 75.0,
+                "items": [{"itemName": "Sourdough", "quantity": 2, "unit": "loaf", "allergens": ["gluten"]}],
+            },
+        )
+        assert created.status_code == 201
+        body = created.json()
+        assert body["status"] == "AVAILABLE"
+        assert body["availableListingQuantity"] == 2
+        assert client.get(f"/v1/listings/{body['listingId']}").status_code == 200
+    finally:
+        stores_db.pop("STR-PENDING", None)
+
+
+def test_atomic_order_creation_and_concurrent_sold_out_conflict():
+    from concurrent.futures import ThreadPoolExecutor
+
+    listings_db["LST-LAST-1"] = sample_listing("LST-LAST-1", quantity=1)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(
+            pool.map(
+                lambda _: client.post("/v1/orders", json={"listingId": "LST-LAST-1", "quantity": 1}),
+                range(2),
+            )
+        )
+
+    statuses = sorted(r.status_code for r in responses)
+    assert statuses == [201, 409]
+    conflict = next(r for r in responses if r.status_code == 409)
+    assert conflict.json()["code"] == "LISTING_SOLD_OUT"
+    assert listings_db["LST-LAST-1"]["availableListingQuantity"] == 0
+    assert listings_db["LST-LAST-1"]["status"] == "SOLD_OUT"
+
+
+def test_atomic_courier_claim_and_food_waste_metrics_endpoint():
+    from concurrent.futures import ThreadPoolExecutor
+
+    listings_db["LST-M1"] = sample_listing("LST-M1", quantity=1)
+    listings_db["LST-M1"]["estimatedWeightKg"] = 2.0
+    order_res = client.post("/v1/orders", json={"listingId": "LST-M1", "quantity": 1})
+    assert order_res.status_code == 201
+    order_id = order_res.json()["orderId"]
+
+    assert client.patch(f"/v1/orders/{order_id}/status", json={"status": "PREPARING"}).status_code == 200
+    assert client.patch(f"/v1/orders/{order_id}/status", json={"status": "READY_FOR_COURIER"}).status_code == 200
+
+    available = client.get("/v1/deliveries/available")
+    assert available.status_code == 200
+    assert any(o["orderId"] == order_id for o in available.json())
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        claims = list(
+            pool.map(
+                lambda idx: client.post(f"/v1/deliveries/{order_id}/claim", json={"courierId": f"CR-{idx}"}),
+                range(2),
+            )
+        )
+
+    assert sorted(r.status_code for r in claims) == [200, 409]
+    conflict = next(r for r in claims if r.status_code == 409)
+    assert conflict.json()["code"] == "DELIVERY_ALREADY_CLAIMED"
+
+    orders_db[order_id]["status"] = "DELIVERED"
+    metrics = client.get("/v1/metrics/food-waste")
+    assert metrics.status_code == 200
+    assert metrics.json()["totalDeliveredOrders"] == 1
+    assert metrics.json()["totalRescuedWeightKg"] == 2.0
+    assert metrics.json()["co2EmissionsPreventedKg"] == 5.0

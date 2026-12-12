@@ -1,10 +1,11 @@
 from math import asin, cos, radians, sin, sqrt
-from typing import Optional
+from typing import Any, Dict, Optional
+import uuid
 
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
-from src.db import listings_db
+from src.db import db_lock, listings_db, stores_db
 
 router = APIRouter(prefix="/v1/listings", tags=["Listings"])
 
@@ -72,3 +73,65 @@ def list_available_listings(
                 continue
         results.append(listing)
     return results
+
+
+@router.get("/{listingId}")
+def get_listing_details(listingId: str):
+    """Return complete transparent listing details."""
+    listing = listings_db.get(listingId)
+    if listing is None:
+        return _problem(404, "Listing Not Found", "NOT_FOUND", f"Listing {listingId} was not found.")
+    return dict(listing)
+
+
+@router.post("", status_code=201)
+def create_listing(payload: Dict[str, Any]):
+    """Create a transparent itemized surplus food listing (no mystery boxes)."""
+    store_id = payload.get("storeId")
+    store = None
+    if store_id is not None:
+        store = stores_db.get(store_id)
+        if store is None:
+            return _problem(404, "Store Not Found", "NOT_FOUND", f"Store {store_id} was not found.")
+        if not store.get("isApproved", False):
+            return _problem(
+                403,
+                "Store Not Approved",
+                "STORE_NOT_APPROVED",
+                "Merchant account must be approved by an administrator before creating surplus food listings.",
+            )
+
+    items = payload.get("items")
+    if not isinstance(items, list) or len(items) < 1:
+        return _problem(
+            400,
+            "Invalid Listing Items",
+            "VALIDATION_ERROR",
+            "items must contain at least 1 itemized food entry (minItems: 1).",
+        )
+
+    quantity = int(payload.get("availableListingQuantity", payload.get("initialListingQuantity", 1)))
+    if quantity < 1:
+        return _problem(400, "Invalid Quantity", "VALIDATION_ERROR", "availableListingQuantity must be at least 1.")
+
+    listing_id = f"LST-2026-{uuid.uuid4().hex[:6].upper()}"
+    default_store = store or next(iter(stores_db.values()), {"storeId": "STR-DEFAULT", "isApproved": True})
+    new_listing = {
+        "listingId": listing_id,
+        "store": default_store,
+        "title": payload.get("title", "Surplus Food Listing"),
+        "category": str(payload.get("category", "BAKERY")).upper(),
+        "description": payload.get("description", ""),
+        "originalPrice": float(payload.get("originalPrice", 0.0)),
+        "discountedPrice": float(payload.get("discountedPrice", 0.0)),
+        "availableListingQuantity": quantity,
+        "estimatedWeightKg": float(payload.get("estimatedWeightKg", 1.0)),
+        "deliveryStart": payload.get("deliveryStart"),
+        "deliveryEnd": payload.get("deliveryEnd"),
+        "dietaryPreferences": payload.get("dietaryPreferences", []),
+        "status": "AVAILABLE",
+        "items": items,
+    }
+    with db_lock:
+        listings_db[listing_id] = new_listing
+    return new_listing
