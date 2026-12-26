@@ -1,7 +1,7 @@
 
 [project]
 name = "rescuebite-mvp"
-version = "0.2.0"
+version = "1.0.0"
 description = "RescueBite Neighborhood Surplus Food Market MVP API"
 requires-python = ">=3.10"
 dependencies = [
