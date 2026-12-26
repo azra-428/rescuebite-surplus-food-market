@@ -110,3 +110,14 @@ All architecture diagrams are stored in `docs/sprint2/architecture/` and aligned
 - **C4 Container Diagram (`c4-container.png`):** Details the high-level technical building blocks (Web/Mobile UI, REST API Service, Auth Service, Primary Database).
 - **C4 Component Diagram (`c4-component.png`):** Breaks down internal API Service components (Listing, Order, Delivery & QR, Store Approval, Food Waste Metrics, and Notification Handler).
 - **UML Class Diagram (`uml-class.png`):** Models the core domain entities (`StoreSummary`, `SurplusFoodListing`, `ListingItem`, `Order`, `FoodWasteMetrics`), their attributes, and relationships.
+
+
+## Guided end-to-end demo
+
+Run `docker compose up --build` and open http://localhost:8000. Select **Launch end-to-end demo**, or open http://localhost:8000/ui/Home.html?demo=1.
+
+The screen walks through store approval, listing creation, category filtering, order creation, PREPARING and READY_FOR_COURIER status updates, courier claim, QR handover verification and food waste metrics. Each step shows the API response and enables the next step after success.
+
+The existing admin endpoint requires an admin context supplied by the deployment. The default local demo can use **Use existing approved demo store** when an available listing confirms the store is approved. QR verification requires an existing authorized courier bearer token for the assigned courier. Without the required context, the API returns an error and the demo stops at that step. The demo does not create credentials.
+
+Data is held in memory and resets when the API container restarts. The QR field accepts the scanned handover value returned on order creation.
