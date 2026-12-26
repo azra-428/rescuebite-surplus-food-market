@@ -24,7 +24,26 @@ def _problem(status: int, title: str, code: str, detail: str) -> JSONResponse:
         content={"title": title, "status": status, "code": code, "detail": detail},
     )
 
+@router.get("")
+def list_orders(
+    storeId: Optional[str] = None,
+    status: Optional[str] = None,
+):
+    results = []
+    for order in orders_db.values():
+        if status and order.get("status") != status:
+            continue
 
+        if storeId:
+            order_store_id = order.get("storeId")
+            if not order_store_id:
+                listing = listings_db.get(order.get("listingId"), {})
+                order_store_id = listing.get("store", {}).get("storeId")
+            if order_store_id != storeId:
+                continue
+
+        results.append(order)
+    return results
 @router.post("", status_code=201)
 def create_order(payload: Dict[str, Any]):
     """Atomically reserve stock and create an order with a single-use QR token."""
