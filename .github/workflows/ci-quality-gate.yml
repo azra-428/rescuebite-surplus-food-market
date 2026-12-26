@@ -51,11 +51,13 @@ jobs:
           "
 
   unit-tests-and-coverage:
-    name: Sprint 3 Unit Tests & Coverage Gate (>=50%)
+    name: Sprint 3 Unit Tests, Coverage (>=50%) & SonarQube Cloud
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -71,6 +73,11 @@ jobs:
 
       - name: Run Unit Tests with >=50% Coverage Gate
         run: PYTHONPATH=. pytest --cov=src --cov-fail-under=50 --cov-report=term-missing --cov-report=xml:coverage.xml --cov-report=html:htmlcov
+
+      - name: SonarQube Cloud Scan
+        uses: SonarSource/sonarqube-scan-action@v6
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
       - name: Upload Coverage Report Artifact
         if: always()
