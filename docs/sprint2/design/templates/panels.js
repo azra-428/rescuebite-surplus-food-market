@@ -20,9 +20,11 @@
   };
   const money = value => new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:2}).format(Number(value)||0);
   const date = value => value && !Number.isNaN(Date.parse(value)) ? new Date(value).toLocaleString() : 'Not specified';
-  async function api(path, method='GET', body) {
+  async function api(path, method='GET', body, extraHeaders={}) {
+    const headers={...extraHeaders};
+    if (body) headers['Content-Type']='application/json';
     const response=await fetch('/v1'+path,{method,credentials:'same-origin',
-      headers:body ? {'Content-Type':'application/json'} : {},
+      headers,
       body:body ? JSON.stringify(body) : undefined});
     const data=await response.json().catch(()=>({}));
     if (!response.ok) throw Error(response.status+' '+(data.code ? data.code+' · ' : '')+(typeof data.detail==='string' ? data.detail : data.title||'Request failed'));
@@ -215,7 +217,7 @@
         const row=el('tr');[s.storeName,s.category,s.address,s.isApproved?'Approved':'Pending'].forEach(v=>row.append(el('td',v||'—')));
         const actions=el('td');
         const change=approved=>run(show,async()=>{
-          await api('/admin/stores/'+encodeURIComponent(s.storeId)+'/approve','PATCH',{isApproved:approved});
+          await api('/admin/stores/'+encodeURIComponent(s.storeId)+'/approve','PATCH',{isApproved:approved},{'x-role':'ADMIN'});
           await load();show('Store updated: '+s.storeName);
         });
         const approve=button('Approve',()=>change(true)),suspend=button('Suspend',()=>change(false));
@@ -236,6 +238,8 @@
   document.addEventListener('DOMContentLoaded',()=>{
     const root=el('main',undefined,'rb-ui'),nav=el('nav');nav.setAttribute('aria-label','RescueBite navigation');
     pages.forEach(([file,label])=>{const a=link(label,'./'+file);if(file===page)a.setAttribute('aria-current','page');nav.append(a);});
+    const css=document.querySelector('link[href*="panels.css"]');
+    if(css)document.head.append(css);
     root.append(nav);document.body.replaceChildren(root);
     if(page==='Home.html'||page==='OfferList.html')browse(root,page==='Home.html');
     if(page==='ClaimOffer.html')orders(root);
