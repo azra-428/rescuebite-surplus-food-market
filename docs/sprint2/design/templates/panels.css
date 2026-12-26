@@ -97,8 +97,87 @@ body:has(.rb-ui) {
   font-size: 17px;
   letter-spacing: -0.02em;
   color: var(--rb-primary);
-  margin-right: auto;
+  margin-right: 12px;
   padding: 0 8px;
+}
+
+.rb-ui .rb-nav-auth {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rb-ui .rb-user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--rb-surface-soft);
+  border: 1px solid var(--rb-border-subtle);
+  border-radius: 999px;
+  padding: 4px 12px 4px 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--rb-text);
+}
+
+.rb-ui .rb-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--rb-primary);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rb-ui .rb-role-tag {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--rb-accent-soft);
+  color: var(--rb-primary-hover);
+}
+
+.rb-ui .rb-role-tag.is-merchant {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.rb-ui .rb-role-tag.is-admin {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.rb-ui .rb-btn-ghost {
+  background: var(--rb-surface);
+  color: var(--rb-text-secondary);
+  border: 1px solid var(--rb-border);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rb-ui .rb-btn-ghost:hover {
+  background: var(--rb-surface-soft);
+  color: var(--rb-text);
+  border-color: var(--rb-muted);
+  transform: none;
+  box-shadow: none;
+}
+
+.rb-ui .rb-auth-btn {
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13.5px;
 }
 
 .rb-ui .rb-actions,
@@ -482,6 +561,180 @@ body:has(.rb-ui) {
   color: var(--rb-primary);
 }
 
+/* Auth modal & role gate (OnerSene-inspired) */
+.rb-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 19, 43, 0.52);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.rb-modal {
+  width: 100%;
+  max-width: 440px;
+  background: var(--rb-surface);
+  border: 1px solid var(--rb-border-subtle);
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: 0 24px 60px rgba(6, 19, 43, 0.22);
+  position: relative;
+  font: 15px/1.55 "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--rb-text);
+}
+
+.rb-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.rb-modal-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.rb-modal-close {
+  background: var(--rb-surface-soft);
+  color: var(--rb-muted);
+  border: 1px solid var(--rb-border-subtle);
+  border-radius: 999px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.rb-modal-close:hover {
+  background: var(--rb-border-subtle);
+  color: var(--rb-text);
+  transform: none;
+  box-shadow: none;
+}
+
+.rb-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--rb-surface-soft);
+  border: 1px solid var(--rb-border-subtle);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 16px;
+}
+
+.rb-tabs button {
+  background: transparent;
+  color: var(--rb-muted);
+  border: none;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.rb-tabs button[aria-selected="true"] {
+  background: var(--rb-surface);
+  color: var(--rb-text);
+  box-shadow: 0 2px 8px rgba(28, 55, 84, 0.08);
+}
+
+.rb-role-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 8px 0 14px;
+}
+
+.rb-role-picker button {
+  background: var(--rb-surface-soft);
+  color: var(--rb-text-secondary);
+  border: 1px solid var(--rb-border);
+  border-radius: 10px;
+  padding: 8px 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rb-role-picker button[aria-pressed="true"] {
+  background: var(--rb-accent-soft);
+  color: var(--rb-primary-hover);
+  border-color: var(--rb-primary);
+  box-shadow: 0 0 0 2px var(--rb-focus);
+}
+
+.rb-modal form button[type="submit"] {
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px 16px;
+}
+
+.rb-demo-box {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rb-border-subtle);
+}
+
+.rb-demo-box p {
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--rb-muted);
+  margin: 0 0 8px;
+}
+
+.rb-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.rb-demo-grid button {
+  background: var(--rb-surface-soft);
+  color: var(--rb-text-secondary);
+  border: 1px solid var(--rb-border);
+  border-radius: 10px;
+  padding: 7px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.rb-demo-grid button:hover {
+  background: var(--rb-accent-soft);
+  border-color: var(--rb-primary);
+  color: var(--rb-primary-hover);
+  transform: none;
+  box-shadow: none;
+}
+
+.rb-gate {
+  max-width: 480px;
+  margin: 32px auto;
+  text-align: center;
+  padding: 32px 28px;
+}
+
+.rb-gate h2 {
+  margin-bottom: 8px;
+}
+
+.rb-gate p {
+  color: var(--rb-muted);
+  margin-bottom: 20px;
+}
+
+.rb-gate .rb-actions {
+  justify-content: center;
+}
+
 @media (max-width: 720px) {
   .rb-ui {
     padding: 12px;
@@ -489,6 +742,11 @@ body:has(.rb-ui) {
   .rb-ui nav::before {
     width: 100%;
     margin-bottom: 4px;
+  }
+  .rb-ui .rb-nav-auth {
+    margin-left: 0;
+    width: 100%;
+    margin-top: 6px;
   }
   .rb-ui .rb-hero {
     padding: 22px 18px;
@@ -498,5 +756,8 @@ body:has(.rb-ui) {
   }
   .rb-ui .rb-panel {
     padding: 16px;
+  }
+  .rb-demo-grid {
+    grid-template-columns: 1fr;
   }
 }

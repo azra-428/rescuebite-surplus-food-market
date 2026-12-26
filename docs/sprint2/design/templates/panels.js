@@ -20,8 +20,150 @@
   };
   const money = value => new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:2}).format(Number(value)||0);
   const date = value => value && !Number.isNaN(Date.parse(value)) ? new Date(value).toLocaleString() : 'Not specified';
+
+  // --- Client-side Role & Session Auth (Customer / Merchant / Admin) ---
+  const SESSION_KEY = 'rb_session_v1';
+  const ACCOUNTS_KEY = 'rb_accounts_v1';
+  const DEMO_ACCOUNTS = [
+    { name: 'Elif Kaya', email: 'customer@rescuebite.local', password: 'demo123', role: 'CUSTOMER' },
+    { name: 'Kadikoy Artisan Bakery', email: 'merchant@rescuebite.local', password: 'demo123', role: 'MERCHANT' },
+    { name: 'Platform Admin', email: 'admin@rescuebite.local', password: 'admin123', role: 'ADMIN' }
+  ];
+  const ROLE_LABELS = { CUSTOMER: 'Customer', MERCHANT: 'Merchant', ADMIN: 'Admin' };
+
+  function loadAccounts() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]');
+      const map = new Map(DEMO_ACCOUNTS.map(a => [a.email, a]));
+      if (Array.isArray(saved)) saved.forEach(a => { if (a?.email) map.set(a.email.toLowerCase(), a); });
+      return [...map.values()];
+    } catch { return [...DEMO_ACCOUNTS]; }
+  }
+  function saveAccount(acc) {
+    const accounts = loadAccounts().filter(a => a.email.toLowerCase() !== acc.email.toLowerCase());
+    accounts.push(acc);
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+  }
+  function getSession() {
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; }
+  }
+  function setSession(user) {
+    if (user) localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+    else localStorage.removeItem(SESSION_KEY);
+    renderApp();
+  }
+  function initials(name) {
+    return (name || 'RB').trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'RB';
+  }
+
+  function openAuthModal(defaultRole = 'CUSTOMER', defaultMode = 'signin') {
+    document.querySelector('.rb-modal-backdrop')?.remove();
+    const backdrop = el('div', undefined, 'rb-modal-backdrop');
+    const modal = el('div', undefined, 'rb-modal');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    backdrop.append(modal);
+
+    const close = () => backdrop.remove();
+    backdrop.addEventListener('click', e => { if (e.target === backdrop) close(); });
+
+    const head = el('div', undefined, 'rb-modal-head');
+    const title = el('h2', 'Welcome to RescueBite');
+    const closeBtn = button('×', close); closeBtn.className = 'rb-modal-close'; closeBtn.setAttribute('aria-label', 'Close');
+    head.append(title, closeBtn);
+    modal.append(head);
+
+    let mode = defaultMode;
+    let selectedRole = defaultRole;
+
+    const tabs = el('div', undefined, 'rb-tabs');
+    const signInTab = button('Sign In', () => { mode = 'signin'; syncMode(); });
+    const signUpTab = button('Sign Up', () => { mode = 'signup'; syncMode(); });
+    tabs.append(signInTab, signUpTab);
+    modal.append(tabs);
+
+    const roleLabel = el('p', 'Account role', 'rb-muted');
+    const rolePicker = el('div', undefined, 'rb-role-picker');
+    const roleButtons = ['CUSTOMER', 'MERCHANT', 'ADMIN'].map(r => {
+      const b = button(ROLE_LABELS[r], () => { selectedRole = r; syncRole(); });
+      b.dataset.role = r;
+      rolePicker.append(b);
+      return b;
+    });
+    modal.append(roleLabel, rolePicker);
+
+    const form = el('form');
+    const nameInput = field(form, 'Full name or store name', 'text', '');
+    const emailInput = field(form, 'Email address', 'email', '');
+    emailInput.placeholder = 'you@rescuebite.local'; emailInput.required = true;
+    const passInput = field(form, 'Password', 'password', '');
+    passInput.placeholder = '••••••••'; passInput.required = true;
+    const feedback = status(form);
+    const submitBtn = el('button', 'Sign In'); submitBtn.type = 'submit';
+    form.append(submitBtn);
+    modal.append(form);
+
+    const demoBox = el('div', undefined, 'rb-demo-box');
+    demoBox.append(el('p', 'Quick Demo Sign In (1-click)'));
+    const demoGrid = el('div', undefined, 'rb-demo-grid');
+    DEMO_ACCOUNTS.forEach(acc => {
+      demoGrid.append(button(ROLE_LABELS[acc.role] + ' Demo', () => {
+        setSession({ name: acc.name, email: acc.email, role: acc.role });
+        close();
+      }));
+    });
+    demoBox.append(demoGrid);
+    modal.append(demoBox);
+
+    function syncRole() {
+      roleButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.role === selectedRole)));
+      if (mode === 'signup') {
+        nameInput.parentElement.firstChild.textContent = selectedRole === 'MERCHANT' ? 'Store / Business name' : 'Full name';
+      }
+    }
+    function syncMode() {
+      const isUp = mode === 'signup';
+      signInTab.setAttribute('aria-selected', String(!isUp));
+      signUpTab.setAttribute('aria-selected', String(isUp));
+      nameInput.parentElement.hidden = !isUp;
+      nameInput.required = isUp;
+      submitBtn.textContent = isUp ? 'Create Account' : 'Sign In';
+      feedback('');
+      syncRole();
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const email = emailInput.value.trim().toLowerCase();
+      const password = passInput.value;
+      if (!email || !password) return feedback('Please enter email and password.', true);
+
+      if (mode === 'signup') {
+        const name = nameInput.value.trim();
+        if (!name) return feedback('Please enter your name.', true);
+        if (password.length < 4) return feedback('Password must be at least 4 characters.', true);
+        const existing = loadAccounts().find(a => a.email.toLowerCase() === email);
+        if (existing) return feedback('An account with this email already exists. Please sign in.', true);
+        const acc = { name, email, password, role: selectedRole };
+        saveAccount(acc);
+        setSession({ name: acc.name, email: acc.email, role: acc.role });
+        close();
+      } else {
+        const found = loadAccounts().find(a => a.email.toLowerCase() === email && a.password === password);
+        if (!found) return feedback('Invalid email or password. Try a Demo button below or Sign Up.', true);
+        setSession({ name: found.name, email: found.email, role: found.role });
+        close();
+      }
+    });
+
+    syncMode();
+    document.body.append(backdrop);
+    emailInput.focus();
+  }
+
   async function api(path, method='GET', body, extraHeaders={}) {
-    const headers={...extraHeaders};
+    const session = getSession();
+    const headers={...(session?.role ? {'x-role': session.role} : {}), ...extraHeaders};
     if (body) headers['Content-Type']='application/json';
     const response=await fetch('/v1'+path,{method,credentials:'same-origin',
       headers,
@@ -146,7 +288,31 @@
     });
     p.append(button('Refresh orders',load));load();
   }
+  function accessGate(root, requiredRole, heading, description) {
+    const p = el('section', undefined, 'rb-panel rb-gate');
+    p.append(el('h2', heading), el('p', description));
+    const actions = el('div', undefined, 'rb-actions');
+    const signInBtn = button('Sign In as ' + ROLE_LABELS[requiredRole], () => openAuthModal(requiredRole, 'signin'));
+    const demoAcc = DEMO_ACCOUNTS.find(a => a.role === requiredRole);
+    const demoBtn = button('1-Click ' + ROLE_LABELS[requiredRole] + ' Demo', () => {
+      if (demoAcc) setSession({ name: demoAcc.name, email: demoAcc.email, role: demoAcc.role });
+    });
+    demoBtn.className = 'rb-btn-ghost';
+    actions.append(signInBtn, demoBtn);
+    p.append(actions);
+    root.append(p);
+  }
+
   function merchant(root) {
+    const session = getSession();
+    if (!session || (session.role !== 'MERCHANT' && session.role !== 'ADMIN')) {
+      return accessGate(
+        root,
+        'MERCHANT',
+        'Merchant Sign In Required',
+        'Sign in with a Merchant or Admin account to publish itemized surplus bundles and manage incoming store orders.'
+      );
+    }
     const p=panel(root,'Publish an itemized offer'),show=status(p),form=el('form');p.append(form);
     const store=select(form,'Approved store',[]),title=field(form,'Offer title'),category=select(form,'Category',['BAKERY','MEALS','GROCERY','CAFE']);
     title.required=true;
@@ -208,6 +374,15 @@
     run(notify,async()=>{await stores();await load();});
   }
   function admin(root) {
+    const session = getSession();
+    if (!session || session.role !== 'ADMIN') {
+      return accessGate(
+        root,
+        'ADMIN',
+        'Admin Sign In Required',
+        'Platform governance, store approvals, and sustainability impact metrics are restricted to Administrator accounts.'
+      );
+    }
     const p=panel(root,'Store governance'),show=status(p),wrap=el('div',undefined,'rb-scroll');p.append(wrap);
     const table=el('table');wrap.append(table);
     const load=()=>run(show,async()=>{
@@ -235,9 +410,31 @@
     });
     impact.append(button('Refresh impact',refresh));refresh();
   }
-  document.addEventListener('DOMContentLoaded',()=>{
+  function renderApp() {
     const root=el('main',undefined,'rb-ui'),nav=el('nav');nav.setAttribute('aria-label','RescueBite navigation');
     pages.forEach(([file,label])=>{const a=link(label,'./'+file);if(file===page)a.setAttribute('aria-current','page');nav.append(a);});
+
+    const authWrap = el('div', undefined, 'rb-nav-auth');
+    const session = getSession();
+    if (session) {
+      const chip = el('div', undefined, 'rb-user-chip');
+      chip.append(el('span', initials(session.name), 'rb-avatar'), el('span', session.name));
+      const roleTag = el('span', ROLE_LABELS[session.role] || session.role, 'rb-role-tag is-' + String(session.role || '').toLowerCase());
+      chip.append(roleTag);
+      const switchBtn = button('Switch Role', () => openAuthModal(session.role, 'signin'));
+      switchBtn.className = 'rb-btn-ghost';
+      const outBtn = button('Sign Out', () => setSession(null));
+      outBtn.className = 'rb-btn-ghost';
+      authWrap.append(chip, switchBtn, outBtn);
+    } else {
+      const inBtn = button('Sign In', () => openAuthModal('CUSTOMER', 'signin'));
+      inBtn.className = 'rb-auth-btn';
+      const upBtn = button('Sign Up', () => openAuthModal('CUSTOMER', 'signup'));
+      upBtn.className = 'rb-btn-ghost';
+      authWrap.append(upBtn, inBtn);
+    }
+    nav.append(authWrap);
+
     const css=document.querySelector('link[href*="panels.css"]');
     if(css)document.head.append(css);
     root.append(nav);document.body.replaceChildren(root);
@@ -245,5 +442,6 @@
     if(page==='ClaimOffer.html')orders(root);
     if(page==='CreateOffer.html')merchant(root);
     if(page==='AdminPanel.html')admin(root);
-  });
+  }
+  document.addEventListener('DOMContentLoaded', renderApp);
 })();
