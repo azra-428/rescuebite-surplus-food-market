@@ -1,5 +1,5 @@
 # Neighborhood Surplus Food Market (RescueBite)
-> **SENG 321 - Software Engineering Project | Sprint 1 Deliverables**
+> SENG 321 - Software Engineering Project | RescueBite (Neighborhood Surplus Food Market)
 
 ## 👥 Team Information
 - **Project Name:** Neighborhood Surplus Food Market (*RescueBite*)
@@ -7,8 +7,8 @@
 - **Team Number:** Team 13
 - **Academic Term:** 2025-2026 Academic Year
 - **Course:** SENG 321 - Software Engineering Project
-- **GitHub Repository:** `https://github.com/macig102/rescuebite-surplus-food-market`
-- **Sprint 1 Release Tag:** `v0.1.0-sprint1`
+- **GitHub Repository:** `https://github.com/azra-428/rescuebite-surplus-food-market`
+- **Latest Release Tag:** `v0.3.1-sprint3`
 
 | Student ID | Full Name | Official Role Title (BM321 Rubric) | Primary Responsibility | Required Outputs & Tasks |
 |---|---|---|---|---|
