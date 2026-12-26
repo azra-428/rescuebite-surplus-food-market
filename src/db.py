@@ -34,6 +34,7 @@ listings_db: Dict[str, Dict[str, Any]] = {
         "deliveryEnd": "2026-11-02T21:30:00Z",
         "dietaryPreferences": ["VEGETARIAN"],
         "status": "AVAILABLE",
+        "availableListingQuantity": 5,
         "items": [
             {
                 "itemId": "ITM-01",
