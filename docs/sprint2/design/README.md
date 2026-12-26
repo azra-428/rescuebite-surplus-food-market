@@ -67,3 +67,15 @@ flowchart TD
 - **Typography:** Inter / System Font Stack (-apple-system, Segoe UI, Roboto)
 - **Accessibility:** Meets WCAG AA contrast standards; distinct visual badges for all 8 major allergen categories.
 - **Core Principle:** **100% Itemized Transparency** (strict prohibition of mystery packages or unannounced food items).
+
+
+## Sprint 3 UI error states
+
+| State | Screen | API / behavior | User feedback |
+| --- | --- | --- | --- |
+| 400 validation | CreateOffer, ClaimOffer | POST /v1/listings or /v1/orders rejects invalid items or quantity | Show the API detail and allow correction. |
+| 403 forbidden | CreateOffer, AdminPanel | An unapproved store cannot publish; admin approval requires the server's admin role context | Show the API error and leave the form available. |
+| 409 conflict | ClaimOffer | POST /v1/orders returns LISTING_SOLD_OUT when stock is insufficient | Show the conflict and let the customer return to available offers. |
+| Empty | Home, OfferList | GET /v1/listings returns no matching offers | Show an empty state and allow filters to be changed. |
+
+The admin form sends a same-origin request. The deployment must provide the admin role context required by the API for approval to succeed.
