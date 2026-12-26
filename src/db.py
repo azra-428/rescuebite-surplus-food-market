@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from threading import Lock
 from typing import Any, Dict
 
@@ -15,7 +16,9 @@ stores_db: Dict[str, Dict[str, Any]] = {
         "isApproved": True,
     }
 }
-
+_now_utc = datetime.now(timezone.utc)
+_delivery_start = (_now_utc - timedelta(minutes=10)).strftime("%Y-%m-%dT%H:%M:%SZ")
+_delivery_end = (_now_utc + timedelta(hours=4)).strftime("%Y-%m-%dT%H:%M:%SZ")
 listings_db: Dict[str, Dict[str, Any]] = {
     "LST-2026-0042": {
         "listingId": "LST-2026-0042",
@@ -25,8 +28,8 @@ listings_db: Dict[str, Dict[str, Any]] = {
         "description": "Transparent end-of-day surplus listing.",
         "originalPrice": 240.00,
         "discountedPrice": 80.00,
-        "availableListingQuantity": 5,
-        "estimatedWeightKg": 1.5,
+        "deliveryStart": _delivery_start,
+        "deliveryEnd": _delivery_end,
         "deliveryStart": "2026-11-02T19:30:00Z",
         "deliveryEnd": "2026-11-02T21:30:00Z",
         "dietaryPreferences": ["VEGETARIAN"],
