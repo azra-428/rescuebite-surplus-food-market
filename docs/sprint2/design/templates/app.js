@@ -230,3 +230,128 @@
     search.addEventListener('input',render);sort.addEventListener('change',render);load();
   });
 })();
+
+// Guided Docker demo for the complete surplus food workflow.
+(() => {
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!location.pathname.toLowerCase().endsWith('/home.html')) return;
+    const el = (tag, text) => { const n=document.createElement(tag); if (text !== undefined) n.textContent=text; return n; };
+    const start=el('a','Launch end-to-end demo');
+    start.href='./Home.html?demo=1';
+    start.style.cssText='display:block;padding:12px 20px;background:#065f46;color:white;text-align:center;font:600 15px system-ui';
+    if (!new URLSearchParams(location.search).has('demo')) { document.body.prepend(start); return; }
+    const style=el('style'); style.textContent=`
+      .rb-demo {max-width:900px;margin:24px auto;padding:16px;font:15px system-ui;color:#173329}
+      .rb-demo h1,.rb-demo h2 {margin:0 0 12px} .rb-demo p {margin:8px 0}
+      .rb-demo section {background:white;border:1px solid #cbd5e1;border-radius:12px;padding:18px;margin:14px 0}
+      .rb-demo label {display:block;margin:8px 0} .rb-demo input,.rb-demo select,.rb-demo button {font:inherit;padding:8px;border:1px solid #94a3b8;border-radius:6px;margin:3px}
+      .rb-demo button {background:#047857;color:white;cursor:pointer} .rb-demo button:disabled {opacity:.5;cursor:default}
+      .rb-demo .result {white-space:pre-wrap;overflow-wrap:anywhere} .rb-demo fieldset {border:0;padding:0;margin:0}
+    `; document.head.append(style);
+    const root=el('main');root.className='rb-demo';
+    root.append(el('h1','RescueBite end-to-end demo'),el('p','Follow each step to move one order from store approval to food waste metrics.'));
+    const back=el('a','Return to Home');back.href='./Home.html';root.append(back);
+    document.body.replaceChildren(root);
+    const state={listingId:'',orderId:'',qr:'',courierId:''};
+    async function call(path,method='GET',body,token) {
+      const headers={}; if(body) headers['Content-Type']='application/json';
+      if(token) headers.Authorization='Bearer '+token;
+      const response=await fetch('/v1'+path,{method,credentials:'same-origin',headers,body:body?JSON.stringify(body):undefined});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok) throw Error(response.status+' '+(data.code||'')+' '+(typeof data.detail==='string'?data.detail:data.title||'Request failed'));
+      return data;
+    }
+    function step(title) {
+      const section=el('section');section.append(el('h2',title));
+      const fields=el('fieldset');section.append(fields);
+      const result=el('p');result.className='result';result.setAttribute('role','status');section.append(result);root.append(section);
+      return {fields,result,enable:yes=>fields.disabled=!yes,show:(text,error=false)=>{result.textContent=text;result.style.color=error?'#b91c1c':'#065f46'}};
+    }
+    function field(parent,label,value='',type='text') {
+      const wrap=el('label',label+' '), input=el('input');input.type=type;input.value=value;wrap.append(input);parent.append(wrap);return input;
+    }
+    function button(parent,label,action) {
+      const b=el('button',label);b.type='button';parent.append(b);
+      let busy=false; b.addEventListener('click',async()=>{if(busy)return;busy=true;b.setAttribute('aria-busy','true');try{await action()}finally{busy=false;b.removeAttribute('aria-busy')}});return b;
+    }
+    const admin=step('1. Store approval');
+    const store=field(admin.fields,'Store ID','STR-34-KADIKOY');
+    admin.fields.append(el('p','Approval uses the existing admin context supplied by the deployment.'));
+    const create=step('2. Create listing');
+    const title=field(create.fields,'Title','Demo bakery bundle');
+    const item=field(create.fields,'Item name','Sourdough loaf');
+    const itemQty=field(create.fields,'Items per bundle','2','number');itemQty.min='1';
+    const stock=field(create.fields,'Available bundles','5','number');stock.min='1';
+    const original=field(create.fields,'Original price','240','number');original.min='0';
+    const price=field(create.fields,'Discounted price','80','number');price.min='0';
+    const browse=step('3. List and filter offers');
+    const category=el('select');['ALL','BAKERY','MEALS','GROCERY','CAFE'].forEach(v=>{const o=el('option',v);o.value=v;category.append(o)});
+    const catLabel=el('label','Category ');catLabel.append(category);browse.fields.append(catLabel);
+    const choices=el('select');choices.setAttribute('aria-label','Available listing');
+    const order=step('4. Create order');const quantity=field(order.fields,'Bundles','1','number');quantity.min='1';
+    const status=step('5. Update order status');
+    const courier=step('6. Courier claim');const courierId=field(courier.fields,'Courier ID','CUR-01');
+    const qr=step('7. Verify handover QR');
+    const qrValue=field(qr.fields,'Scanned QR token','','password');
+    const bearer=field(qr.fields,'Authorized courier bearer token','','password');bearer.autocomplete='off';
+    const metrics=step('8. Food waste metrics');
+    function run(step,fn) {return async()=>{try{await fn()}catch(e){step.show(e.message,true)}}}
+    function validInt(v) {return Number.isInteger(Number(v))&&Number(v)>0;}
+    function approved(message) {admin.show(message);create.enable(true);}
+    button(admin.fields,'Approve store',run(admin,async()=>{
+      if(!store.value.trim())throw Error('Enter a store ID.');
+      const d=await call('/admin/stores/'+encodeURIComponent(store.value.trim())+'/approve','PATCH',{isApproved:true});
+      approved('Approved '+(d.storeName||d.storeId));
+    }));
+    button(admin.fields,'Use existing approved demo store',run(admin,async()=>{
+      const listings=await call('/listings');
+      const found=listings.find(i=>i.store?.storeId===store.value.trim()&&i.store?.isApproved);
+      if(!found)throw Error('No available listing confirms this store is approved.');
+      approved('Using an existing approved store.');
+    }));
+    button(create.fields,'Publish listing',run(create,async()=>{
+      if(!title.value.trim()||!item.value.trim()||!validInt(itemQty.value)||!validInt(stock.value)||!(Number(price.value)>0&&Number(original.value)>=Number(price.value)))throw Error('Enter valid items, quantities and prices.');
+      const now=Date.now();
+      const d=await call('/listings','POST',{storeId:store.value.trim(),title:title.value.trim(),category:'BAKERY',items:[{itemName:item.value.trim(),quantity:Number(itemQty.value),unit:'piece'}],availableListingQuantity:Number(stock.value),originalPrice:Number(original.value),discountedPrice:Number(price.value),deliveryStart:new Date(now-300000).toISOString(),deliveryEnd:new Date(now+7200000).toISOString(),estimatedWeightKg:1});
+      state.listingId=d.listingId;create.show('Published '+d.listingId);browse.enable(true);await loadListings();
+    }));
+    browse.fields.append(choices);
+    async function loadListings(){
+      const data=await call('/listings?'+new URLSearchParams({category:category.value}));
+      choices.replaceChildren();data.forEach(i=>{const o=el('option',i.title+' · '+i.listingId);o.value=i.listingId;choices.append(o)});
+      if([...choices.options].some(o=>o.value===state.listingId))choices.value=state.listingId;
+      browse.show(data.length+' available offer(s)');order.enable(data.length>0);
+    }
+    button(browse.fields,'Refresh filtered offers',run(browse,loadListings));
+    category.addEventListener('change',run(browse,loadListings));
+    button(order.fields,'Place order',run(order,async()=>{
+      if(!choices.value||!validInt(quantity.value))throw Error('Select an offer and a positive quantity.');
+      const d=await call('/orders','POST',{listingId:choices.value,quantity:Number(quantity.value)});
+      state.orderId=d.orderId;state.qr=d.deliveryQrToken||'';qrValue.value=state.qr;
+      order.show(d.orderId+' · '+d.status+' · total '+d.totalPrice);status.enable(true);
+    }));
+    let currentStatus='PLACED';
+    async function advance(next){
+      const d=await call('/orders/'+encodeURIComponent(state.orderId)+'/status','PATCH',{status:next});
+      currentStatus=d.status;status.show('Order '+d.orderId+' · '+d.status);
+      prepare.disabled=currentStatus!=='PLACED';ready.disabled=currentStatus!=='PREPARING';
+      courier.enable(currentStatus==='READY_FOR_COURIER');
+    }
+    const prepare=button(status.fields,'Mark PREPARING',run(status,()=>advance('PREPARING')));
+    const ready=button(status.fields,'Mark READY_FOR_COURIER',run(status,()=>advance('READY_FOR_COURIER')));ready.disabled=true;
+    button(courier.fields,'Claim delivery',run(courier,async()=>{
+      if(!courierId.value.trim())throw Error('Enter a courier ID.');
+      const d=await call('/deliveries/'+encodeURIComponent(state.orderId)+'/claim','POST',{courierId:courierId.value.trim()});
+      state.courierId=d.courierId;courier.show(d.courierId+' · '+d.status);qr.enable(true);
+    }));
+    qr.fields.append(el('p','Use the assigned courier’s existing authorized token. The QR field represents the scanned handover value.'));
+    button(qr.fields,'Verify QR and complete delivery',run(qr,async()=>{
+      if(!qrValue.value||!bearer.value.trim())throw Error('Enter the scanned QR and authorized courier token.');
+      const d=await call('/deliveries/'+encodeURIComponent(state.orderId)+'/verify-qr','POST',{deliveryQrToken:qrValue.value},bearer.value.trim());
+      bearer.value='';qrValue.value='';qr.show(d.orderId+' · '+d.status);metrics.enable(true);await showMetrics();
+    }));
+    async function showMetrics(){const d=await call('/metrics/food-waste');metrics.show('Delivered orders: '+d.totalDeliveredOrders+' · Rescued: '+d.totalRescuedWeightKg+' kg · CO₂ prevented: '+d.co2EmissionsPreventedKg+' kg');}
+    button(metrics.fields,'Refresh metrics',run(metrics,showMetrics));
+    [create,browse,order,status,courier,qr,metrics].forEach(s=>s.enable(false));
+  });
+})();
