@@ -1,0 +1,35 @@
+.rb-ui {max-width:1180px;margin:0 auto;padding:24px;font:15px/1.5 system-ui,sans-serif;color:#18352b;background:#f5f8f5;min-height:100vh}
+.rb-ui * {box-sizing:border-box}
+body:has(.rb-ui) {margin:0;padding:0;background:#f5f8f5}
+.rb-ui [hidden] {display:none!important}
+.rb-ui h1,.rb-ui h2,.rb-ui h3,.rb-ui p {margin:0 0 10px;color:inherit}
+.rb-ui h1 {font-size:clamp(28px,4vw,46px);line-height:1.12}
+.rb-ui nav,.rb-ui .rb-actions,.rb-ui .rb-filters {display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rb-ui nav {padding:12px 0 22px;border-bottom:1px solid #cbd5ce;margin-bottom:24px}
+.rb-ui a,.rb-ui button {font:inherit;cursor:pointer}
+.rb-ui nav a,.rb-ui .rb-button,.rb-ui button {display:inline-block;border:1px solid #176044;border-radius:8px;background:#176044;color:white;padding:8px 14px;text-decoration:none;font-weight:600}
+.rb-ui nav a {background:white;color:#176044}
+.rb-ui nav a[aria-current=page] {background:#176044;color:white}
+.rb-ui button:disabled {opacity:.55;cursor:default}
+.rb-ui .rb-hero,.rb-ui .rb-panel {padding:22px;border:1px solid #d5e2d8;border-radius:14px;background:white;margin:16px 0}
+.rb-ui .rb-hero {background:#e2f2e5}
+.rb-ui .rb-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px;margin:16px 0}
+.rb-ui .rb-card {background:white;border:1px solid #d5e2d8;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.rb-ui .rb-card .rb-button {align-self:flex-start;margin-top:auto}
+.rb-ui .rb-badge {display:inline-block;align-self:flex-start;background:#dff3e5;color:#155c39;padding:3px 9px;border-radius:20px;font-weight:650;font-size:13px}
+.rb-ui .rb-muted {color:#52665a;font-size:14px}
+.rb-ui label {display:block;margin:8px 0;font-weight:550}
+.rb-ui input,.rb-ui select,.rb-ui textarea {font:inherit;border:1px solid #aabbb0;border-radius:7px;padding:8px;background:white;color:#18352b;max-width:100%}
+.rb-ui label input:not([type=checkbox]),.rb-ui label select {display:block;width:100%;margin-top:4px}
+.rb-ui .rb-status {min-height:1.5em;white-space:pre-wrap;overflow-wrap:anywhere;color:#155c39}
+.rb-ui .rb-error {color:#a32121}
+.rb-ui table {border-collapse:collapse;width:100%;text-align:left}
+.rb-ui td,.rb-ui th {padding:10px;border-bottom:1px solid #d5e2d8;vertical-align:top}
+.rb-ui .rb-scroll {overflow-x:auto}
+.rb-ui .rb-row {display:grid;grid-template-columns:2fr 1fr 1fr 2fr auto;gap:8px;align-items:end}
+.rb-ui .rb-pills {display:flex;flex-wrap:wrap;gap:5px;align-items:center;width:100%}
+.rb-ui .rb-pills button {background:white;color:#176044;border-radius:20px;padding:5px 10px}
+.rb-ui .rb-pills button[aria-pressed=true] {background:#176044;color:white}
+.rb-ui details {margin-top:14px}
+.rb-ui summary {cursor:pointer;font-weight:600;color:#176044}
+@media(max-width:650px){.rb-ui{padding:12px}.rb-ui .rb-row{grid-template-columns:1fr 1fr}.rb-ui .rb-panel{padding:14px}}
