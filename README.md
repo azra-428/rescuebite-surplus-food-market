@@ -69,6 +69,25 @@ PYTHONPATH=. pytest --cov=src --cov-fail-under=50 --cov-report=term-missing
 ```
 
 ---
+## 🔍 Code Quality & Static Analysis (SonarQube Cloud)
+
+This project uses **SonarQube Cloud** integrated with **GitHub Actions** (`.github/workflows/ci-quality-gate.yml`) to continuously monitor code quality, security, reliability, maintainability, and Python test coverage.
+
+### Configuration
+- **Organization:** `azra-428`
+- **Project Key:** `azra-428_rescuebite-surplus-food-market`
+- **Config File:** `sonar-project.properties` (analyzes `src/` and `api/`, imports test coverage from `coverage.xml`)
+- **CI Authentication:** Configured via the `SONAR_TOKEN` GitHub Actions repository secret (Automatic Analysis is disabled in favor of CI-based analysis).
+
+### How Analysis Runs
+1. Every pull request and push to `develop` or `main` triggers `.github/workflows/ci-quality-gate.yml`.
+2. `pytest` runs the unit test suite with a minimum **50% coverage gate** and generates `coverage.xml`.
+3. `SonarSource/sonarqube-scan-action` uploads the source code and `coverage.xml` to SonarQube Cloud and evaluates the Quality Gate.
+
+### Viewing Results
+- **Dashboard:** [SonarQube Cloud – RescueBite (`develop`)](https://sonarcloud.io/summary/overall?id=azra-428_rescuebite-surplus-food-market&branch=develop)
+
+---
 
 ## 🎨 Sprint 2 UI/UX Design & User-Flow Deliverables (Task B-4)
 - **Assignee:** Muhammed Fatih Ağaç (*Implementation and Integration Engineer*)
