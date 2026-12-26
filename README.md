@@ -1,5 +1,5 @@
 # Neighborhood Surplus Food Market (RescueBite)
-> **SENG 321 - Software Engineering Project | Sprint 1 Deliverables**
+> SENG 321 - Software Engineering Project | RescueBite (Neighborhood Surplus Food Market)
 
 ## 👥 Team Information
 - **Project Name:** Neighborhood Surplus Food Market (*RescueBite*)
@@ -7,8 +7,8 @@
 - **Team Number:** Team 13
 - **Academic Term:** 2025-2026 Academic Year
 - **Course:** SENG 321 - Software Engineering Project
-- **GitHub Repository:** `https://github.com/macig102/rescuebite-surplus-food-market`
-- **Sprint 1 Release Tag:** `v0.1.0-sprint1`
+- **GitHub Repository:** `https://github.com/azra-428/rescuebite-surplus-food-market`
+- **Latest Release Tag:** `v0.3.1-sprint3`
 
 | Student ID | Full Name | Official Role Title (BM321 Rubric) | Primary Responsibility | Required Outputs & Tasks |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@
 
 ---
 
-## 📌 Sprint 1 Deliverables & Document Index
+## 📌 Project Deliverables & Document Index (v0.3.1-sprint3)
 - 📄 **Comprehensive Sprint 1 Report:** [`docs/sprint1/SPRINT1_REPORT.md`](docs/sprint1/SPRINT1_REPORT.md)
   - 1. Project Proposal (Problem evidence, stakeholders, transparent listing solution, feasibility, risks, Apache 2.0 license)
   - 2. System Vision & System Boundary (Mermaid context diagram & external dependencies)
@@ -35,24 +35,35 @@
 - 🎫 **GitHub User Story Issue Template:** [`.github/ISSUE_TEMPLATE/user-story.md`](.github/ISSUE_TEMPLATE/user-story.md)
 - ⚖️ **Open-Source License:** [`LICENSE`](LICENSE) (Apache License 2.0)
 - 🧑‍💻 **Individual Contributions & GitHub Tracking:** [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md)
-
+- 🧪 **Sprint 3 Acceptance Report:** [`docs/sprint3/SPRINT3_ACCEPTANCE_REPORT.md`](docs/sprint3/SPRINT3_ACCEPTANCE_REPORT.md)
+- 🏗️ **Architecture Diagrams Index:** [`docs/sprint2/architecture/README.md`](docs/sprint2/architecture/README.md)
+- 🔄 **UML Sequence Diagram:** [`docs/sprint2/architecture/uml-sequence.png`](docs/sprint2/architecture/uml-sequence.png)
+- 🔁 **UML State Machine Diagram:** [`docs/sprint2/architecture/uml-state-machine.png`](docs/sprint2/architecture/uml-state-machine.png)
+- 🏷️ **Latest Release:** `v0.3.1-sprint3`
 ---
 
-## 🚀 Sprint 3 MVP — Run & Test Instructions
+## 🚀 Run, Demo & Test Instructions
 
-### Run with Docker (One-Command Startup)
+### 1. Environment Setup
+Copy `.env.example` to `.env` (optional for local demo; `docker-compose.yml` includes a fallback secret):
+```bash
+cp .env.example .env
+```
+
+### 2. Run with Docker (One-Command Startup)
 ```bash
 docker compose up --build
 ```
-The API will be available at `http://localhost:8000` (interactive Swagger docs: `http://localhost:8000/docs`).
+- **Web UI / Demo:** `http://localhost:8000`
+- **Interactive API Docs (Swagger):** `http://localhost:8000/docs`
 
-### Run Locally (Python 3.11+)
+### 3. Run Locally (Python 3.11+)
 ```bash
-pip install -r requirements.txt
+pip install -e ".[dev]"
 uvicorn src.main:app --reload --port 8000
 ```
 
-### Run Automated Unit Tests & Coverage Report
+### 4. Run Automated Unit Tests & Coverage Report
 ```bash
 PYTHONPATH=. pytest --cov=src --cov-fail-under=50 --cov-report=term-missing
 ```

@@ -4,4 +4,12 @@ services:
     container_name: rescuebite-mvp
     ports:
       - "8000:8000"
+    environment:
+      - RESCUEBITE_JWT_SECRET=${RESCUEBITE_JWT_SECRET:-rescuebite-dev-secret-change-in-prod}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/docs')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     restart: unless-stopped
