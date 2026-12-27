@@ -15,7 +15,9 @@ def _problem(status: int, title: str, code: str, detail: str) -> JSONResponse:
         content={"title": title, "status": status, "code": code, "detail": detail},
     )
 
-
+@router.get("/stores")
+def list_stores():
+    return list(stores_db.values())
 @router.patch("/stores/{store_id}/approve")
 def approve_store(
     store_id: str,

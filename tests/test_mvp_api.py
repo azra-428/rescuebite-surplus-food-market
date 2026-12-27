@@ -9,7 +9,7 @@ import copy
 import pytest
 from fastapi.testclient import TestClient
 
-from src.db import db_lock, listings_db, orders_db
+from src.db import db_lock, listings_db, orders_db, stores_db
 from src.main import app
 
 client = TestClient(app)
@@ -37,6 +37,7 @@ def sample_order(order_id="ORD-TEST-1", *, status="PLACED"):
 def isolated_mvp_data():
     """Avoid changing orders or listings belonging to other tests."""
     with db_lock:
+        original_stores = copy.deepcopy(stores_db)
         original_orders = copy.deepcopy(orders_db)
         original_listings = copy.deepcopy(listings_db)
         orders_db.clear()
@@ -45,6 +46,8 @@ def isolated_mvp_data():
         yield
     finally:
         with db_lock:
+            stores_db.clear()
+            stores_db.update(original_stores)
             orders_db.clear()
             orders_db.update(original_orders)
             listings_db.clear()
@@ -165,8 +168,6 @@ def test_order_status_returns_404_for_unknown_order():
 
 
 def test_admin_store_approval_enforces_admin_role_and_updates_store():
-    from src.db import stores_db
-
     stores_db["STR-UNAPPROVED"] = {
         "storeId": "STR-UNAPPROVED",
         "storeName": "Pending Bakery",
@@ -192,8 +193,6 @@ def test_admin_store_approval_enforces_admin_role_and_updates_store():
 
 
 def test_create_listing_enforces_approved_store_and_transparent_items():
-    from src.db import stores_db
-
     stores_db["STR-PENDING"] = {"storeId": "STR-PENDING", "isApproved": False}
     try:
         unapproved = client.post(
@@ -286,3 +285,52 @@ def test_atomic_courier_claim_and_food_waste_metrics_endpoint():
     assert metrics.json()["totalDeliveredOrders"] == 1
     assert metrics.json()["totalRescuedWeightKg"] == 2.0
     assert metrics.json()["co2EmissionsPreventedKg"] == 5.0
+
+
+# --- FIN-09 Panel List Endpoint Tests ---
+
+def test_admin_list_stores_returns_approved_and_pending_stores():
+    stores_db.clear()
+    stores_db.update({
+        "STR-A": {"storeId": "STR-A", "storeName": "Bakery", "isApproved": True},
+        "STR-B": {"storeId": "STR-B", "storeName": "Cafe", "isApproved": False},
+    })
+    response = client.get("/v1/admin/stores")
+    assert response.status_code == 200
+    assert {store["storeId"]: store for store in response.json()} == stores_db
+
+
+def test_admin_list_stores_returns_empty_list():
+    stores_db.clear()
+    response = client.get("/v1/admin/stores")
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+@pytest.mark.parametrize("query, expected_ids", [
+    ({}, {"ORD-A", "ORD-B", "ORD-C"}),
+    ({"status": "PLACED"}, {"ORD-A", "ORD-C"}),
+    ({"storeId": "STR-A"}, {"ORD-A", "ORD-B"}),
+    ({"storeId": "STR-A", "status": "PLACED"}, {"ORD-A"}),
+    ({"storeId": "STR-MISSING"}, set()),
+    ({"status": "DELIVERED"}, set()),
+])
+def test_list_orders_filters(query, expected_ids):
+    listings_db["LST-A"] = sample_listing("LST-A")
+    listings_db["LST-A"]["store"]["storeId"] = "STR-A"
+    orders_db.update({
+        "ORD-A": {**sample_order("ORD-A"), "storeId": "STR-A"},
+        "ORD-B": {**sample_order("ORD-B", status="PREPARING"), "listingId": "LST-A"},
+        "ORD-C": {**sample_order("ORD-C"), "storeId": "STR-B"},
+    })
+    response = client.get("/v1/orders", params=query)
+    assert response.status_code == 200
+    assert {order["orderId"]: order for order in response.json()} == {
+        order_id: orders_db[order_id] for order_id in expected_ids
+    }
+
+
+def test_list_orders_returns_empty_list():
+    response = client.get("/v1/orders")
+    assert response.status_code == 200
+    assert response.json() == []
