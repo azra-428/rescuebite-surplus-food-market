@@ -1,136 +1,99 @@
-
-# SENG 321 / BM321 Software Engineering Project
-# Sprint 2 Quality Audit, Test Plan & Definition of Done (DoD) Verification Report
-
-**Project Name:** Neighborhood Surplus Food Market (*RescueBite*)  
-**Team Number:** Team 13  
-**Academic Term:** 2026-2027 Academic Year | Sprint 2  
-**Prepared By:**  
-- **Tuğçe Ertem (230201047)** — *Quality Assurance and Test Automation Engineer* (`@tugce-951`)  
-- **Anıl Güngör (220205003)** — *Scrum Master and Agile Process Coach* (`@anlgr`)  
-**GitHub Issue Reference:** [Issue #23 - [SPRINT-2]: Sprint 2 Quality Audit, Test Plan & Revised DoD Review](https://github.com/azra-428/rescuebite-surplus-food-market/issues/23)  
-**Target Release Tag:** `v0.2.0-sprint2`  
+# Software Requirements Specification (SRS)
+**Project:** Neighborhood Surplus Food Market (*RescueBite*)  
+**Course:** BM321 / SENG 321 – Software Engineering Project  
+**Version:** 2.0 (Sprint 2)  
+**Team:** Team 13  
 
 ---
 
-## 1. Comprehensive Test Plan (Unit, Integration, Contract & UI/UX Tests)
+## 1. Introduction
 
-In compliance with the **BM321 Software Engineering Assessment Rubric** (requiring **at least 50% automated unit-test coverage**, rigorous contract verification against `api/openapi.yaml`, and end-to-end user-flow validation), the test strategy is organized across four test levels:
+### 1.1 Purpose
+This Software Requirements Specification (SRS) defines the functional requirements, non-functional summary, external interfaces, and system assumptions for **RescueBite**, a neighborhood surplus food marketplace. It serves as the authoritative baseline for architecture, UI/UX design, implementation, and quality assurance.
 
-### 1.1 Test Pyramid & Coverage Targets
-
-| Test Level | Target Scope & Components | Primary Tooling / Framework | Target Coverage / SLA | Responsible Owners |
-|---|---|---|---|---|
-| **1. Unit Tests** | Domain entities (`Store`, `SurplusFoodListing`, `ListingItem`, `Order`, `DeliveryQrToken`), optimistic lock version checks, sequential status transitions, HMAC-SHA256 QR token signing/verification, and delivered-only waste metrics aggregation. | Jest / Vitest (or JUnit 5 / Pytest) | **$\ge 50\%$ overall line & branch coverage** (Target: **$\ge 75\%$** on core domain services) | Tuğçe Ertem & Mehmet Kocagöz |
-| **2. API Contract & Integration Tests** | OpenAPI 3.1.0 request/response schema conformance, RFC 7807/9457 `application/problem+json` error payloads, PostgreSQL optimistic locking race conditions (`409 Conflict`), and JWT Role-Based Access Control (`401`/`403`). | Supertest / Postman-Newman & Spectral OpenAPI Linter | **$100\%$ of 11 OpenAPI operations** & **$100\%$ of HTTP 403/409 error codes** | Tuğçe Ertem & Azra Dostbil |
-| **3. Concurrency Stress Tests** | Parallel checkout race on final listing unit (`availableListingQuantity = 1` $\rightarrow$ `409 LISTING_SOLD_OUT`) and parallel courier claim race (`409 DELIVERY_ALREADY_CLAIMED`). | Parallel Promise Runner / k6 Load Script | **$0\%$ oversell rate** & **$0\%$ dual-courier assignment** ($p_{95} \le 250\text{ ms}$) | Tuğçe Ertem & Mehmet Kocagöz |
-| **4. UI/UX & User-Flow Acceptance Tests** | Customer discovery-to-checkout flow ($\le 120\text{ s}$), Store transparent listing creation ($\le 90\text{ s}$), dual quantity badge clarity, allergen chip visibility, and Courier QR scanner flow (`SCR-01`–`SCR-12`). | Figma Interactive Prototype Walkthrough & Playwright E2E | **$100\%$ of User Stories (`US-01`–`US-08`)** mapped to UI screens | Muhammed Fatih Ağaç & Anıl Güngör |
+### 1.2 Scope
+RescueBite enables verified local bakeries, cafes, and grocery stores to list end-of-day surplus food items with **fully transparent, itemized contents, explicit quantities, allergen declarations, and discounted prices** (strictly avoiding surprise or mystery packages). Customers inspect exact contents before ordering, merchants manage order preparation, local couriers handle doorstep delivery, and handover is verified via a dynamic, single-use QR token. The platform also tracks cumulative food waste diversion and CO2 prevention metrics.
 
 ---
 
-### 1.2 Detailed Test Case Specification Matrix (Unit, Integration & UI)
+## 2. Functional Requirements
 
-| Test Case ID | Test Level | Linked Story & SRS | Test Scenario Description | Input / Precondition | Expected Output & Assertion | Sprint 2 Audit Status |
-|:---:|:---:|:---:|---|---|---|:---:|
-| **TC-UNIT-01** | Unit | `US-02` / `FR-02` (`BR-01`) | Reject listing creation when `items[]` array is empty (Zero Mystery Box enforcement) | `NewSurplusFoodListing` with `items: []` | Throws validation error (`400 Bad Request`); listing is not persisted. | **Spec Verified** |
-| **TC-UNIT-02** | Unit | `US-02` / `FR-02` (`BR-02`) | Verify dual quantity modeling (`initialListingQuantity` vs. `items[].quantity`) | `initialListingQuantity: 5`, `items: [{ itemName: "Sourdough", quantity: 2, unit: "loaf" }]` | `availableListingQuantity == 5` and each bundle preserves `2 loaves`. | **Spec Verified** |
-| **TC-UNIT-03** | Unit | `US-02` / `FR-02` (`BR-04`) | Reject listing when `deliveryEnd <= deliveryStart` or in the past | `deliveryStart: 21:30`, `deliveryEnd: 19:30` | Throws `INVALID_PICKUP_INTERVAL` (`400 Bad Request`). | **Spec Verified** |
-| **TC-UNIT-04** | Unit | `US-05` / `FR-05` (`BR-06`) | Enforce sequential store order preparation state machine | Order in `PLACED`; store requests jump to `READY_FOR_COURIER` | Throws `DomainConflictError("INVALID_STATUS_TRANSITION", 409)`. | **Spec Verified** |
-| **TC-UNIT-05** | Unit | `US-07` / `FR-07` (`BR-07`) | Validate HMAC-SHA256 single-use `deliveryQrToken` and mark redeemed | Valid token scanned within `[deliveryStart, deliveryEnd]` | Returns `true`, transitions to `DELIVERED`, sets `isRedeemed = true`. | **Spec Verified** |
-| **TC-UNIT-06** | Unit | `US-07` / `FR-07` (`BR-07`) | Reject replayed or forged `deliveryQrToken` | Token scanned a second time (`isRedeemed == true`) | Throws `DomainConflictError("INVALID_QR_VERIFICATION", 409)`. | **Spec Verified** |
-| **TC-UNIT-07** | Unit | `US-07` / `FR-07` (`BR-07`) | Reject doorstep QR verification after `deliveryEnd` window | `currentTime > order.deliveryEnd` | Throws `DomainConflictError("EXPIRED_DELIVERY_WINDOW", 409)`. | **Spec Verified** |
-| **TC-UNIT-08** | Unit | `US-08` / `FR-08` (`BR-08`) | Compute rescued food weight exclusively from `DELIVERED` orders | `ORD-1`: `DELIVERED` ($1.5\text{ kg}$), `ORD-2`: `CANCELLED` ($2.0\text{ kg}$), `ORD-3`: `IN_DELIVERY` ($1.0\text{ kg}$) | `totalRescuedWeightKg == 1.5` and `co2EmissionsPreventedKg == 3.75`. | **Spec Verified** |
-| **TC-INT-01** | Integration | `US-01` / `FR-01`, `FR-02` | Unapproved merchant blocked from publishing surplus listing | Store with `isApproved = false` calls `POST /listings` | Returns `HTTP 403 Forbidden` with RFC 7807 `code: "STORE_NOT_APPROVED"`. | **Contract Verified** |
-| **TC-INT-02** | Integration | `US-04` / `FR-04` (`NFR-CONC-01`) | Concurrent checkout race condition on last remaining bundle (`availableListingQuantity = 1`) | Two parallel `POST /orders` requests (`CustA`, `CustB`) with `version = 4` | Exactly 1 returns `HTTP 201 Created` (`SOLD_OUT`); 1 returns `HTTP 409 Conflict (LISTING_SOLD_OUT)`. | **Contract Verified** |
-| **TC-INT-03** | Integration | `US-06` / `FR-06` (`NFR-CONC-02`) | Concurrent courier claim race condition on `READY_FOR_COURIER` order | Two parallel `POST /deliveries/{id}/claim` requests (`CR-18`, `CR-22`) | Exactly 1 returns `HTTP 200 OK` (`IN_DELIVERY`); 1 returns `HTTP 409 Conflict (DELIVERY_ALREADY_CLAIMED)`. | **Contract Verified** |
-| **TC-UI-01** | UI / UX | `US-02`, `US-03` (`NFR-USA-01..02`) | Figma prototype inspection of itemized contents, allergen chips, and 409 modals | Walkthrough of `SCR-01` through `SCR-12` user flows | Allergen tags visible above fold; listing creation $\le 90\text{ s}$; checkout $\le 120\text{ s}$. | **Prototype Verified** |
+| ID | Description | MoSCoW | Acceptance Criteria |
+|---|---|---|---|
+| **FR-01** | **Store Registration Approval:** Platform Admin can approve or suspend merchant accounts after reviewing hygiene licenses (`PATCH /admin/stores/{storeId}/approve`). | Must | Unapproved stores receive `HTTP 403 STORE_NOT_APPROVED` when attempting to create listings; approved stores can publish listings immediately. |
+| **FR-02** | **Transparent Listing Creation:** Approved merchants can create itemized surplus food listings with item names, quantities, units, allergens, prices, weight, and delivery windows (`POST /listings`). | Must | Listing is persisted with status `AVAILABLE` (`HTTP 201`); requests missing itemized `items` array or required fields return `HTTP 400`. |
+| **FR-03** | **Geolocation & Dietary Listing Discovery:** Customers can browse and filter active listings by latitude, longitude, radius (km), category, and dietary preferences (`GET /listings`, `GET /listings/{listingId}`). | Must | Returns only active listings matching filters with complete itemized breakdown and allergen alerts (`HTTP 200`). |
+| **FR-04** | **Atomic Order Placement:** Customers can reserve a listing with delivery address and sandbox payment token (`POST /orders`). | Must | Stock is decremented atomically, order starts as `PLACED`, and a unique `deliveryQrToken` is generated (`HTTP 201`). Concurrent depletion or payment failure returns `HTTP 409`. |
+| **FR-05** | **Order Preparation Lifecycle:** Merchants can transition their own orders sequentially from `PLACED` → `PREPARING` → `READY_FOR_COURIER` (`PATCH /orders/{orderId}/status`). | Must | Invalid transitions return `HTTP 409 INVALID_STATUS_TRANSITION`; non-owner merchants receive `HTTP 403`. |
+| **FR-06** | **Atomic Courier Delivery Claim:** Couriers can view `READY_FOR_COURIER` orders near their coordinates (`GET /deliveries/available`) and claim a delivery (`POST /deliveries/{orderId}/claim`). | Must | First courier transitions order to `IN_DELIVERY` (`HTTP 200`); concurrent claims by other couriers return `HTTP 409 DELIVERY_ALREADY_CLAIMED`. |
+| **FR-07** | **Dynamic QR Handover Verification:** Assigned couriers scan and submit the customer's single-use QR token at doorstep delivery (`POST /deliveries/{orderId}/verify-qr`). | Must | Valid token within delivery window transitions order to `DELIVERED` and sets `deliveredAt`. Reused/invalid tokens or expired windows return `HTTP 409`. |
+| **FR-08** | **Food Waste Rescue Metrics:** Users and stakeholders can query cumulative rescued food weight (kg), delivered orders, and prevented CO2 emissions (`GET /metrics/food-waste`). | Should | Metrics aggregate exclusively from `DELIVERED` orders; cancelled or unfulfilled orders are strictly excluded. |
+| **FR-09** | **Order Tracking & Notifications:** Customers and merchants receive status updates throughout the order lifecycle (`GET /orders/{orderId}` + Notification Handler). | Should | Order detail endpoint returns current status, assigned courier, and QR token for authorized users (`HTTP 200`). |
 
 ---
 
-## 2. Revised Definition of Done (DoD) Checklist (Sprint 2 & Sprint 3 Standard)
+## 3. Non-Functional Requirements (Summary)
+*(Detailed quality measures and verification methods are specified in `docs/sprint2/NFR.md`.)*
 
-Every User Story (`US-01` through `US-12`) is evaluated against the revised 4-pillar **Definition of Done (DoD)** audited by **Anıl Güngör (Scrum Master)** and **Tuğçe Ertem (QA Engineer)**:
-
-### 2.1 Four-Pillar DoD Criteria
-1. **Code & Architectural Alignment:**
-   - [x] Feature / artifact is developed on a dedicated Git-Flow branch (`feature/<issue-id>-<short-name>`).
-   - [x] Domain entities, state transitions, and sequence flows match the C4 (Level 1–4) and UML Class/Sequence/State diagrams.
-2. **Test & Quality Verification:**
-   - [x] Positive path, boundary validation (`400`), authorization (`401`/`403`), and concurrency race (`409`) scenarios are defined in Gherkin `Given-When-Then` and mapped to `TC-UNIT` / `TC-INT` / `TC-UI` cases.
-   - [x] OpenAPI 3.1.0 specification (`api/openapi.yaml`) passes schema validation with zero errors.
-3. **Documentation & Traceability:**
-   - [x] Mapped in the End-to-End Traceability Matrix (`FR-ID` $\leftrightarrow$ `US-ID` $\leftrightarrow$ `OpenAPI` $\leftrightarrow$ `Figma Screen` $\leftrightarrow$ `UML/C4` $\leftrightarrow$ `NFR-ID`).
-   - [x] Individual ownership is recorded in `CONTRIBUTIONS.md` and the Sprint 2 RACI Matrix.
-4. **Peer Review & Git-Flow Governance:**
-   - [x] Submitted via Pull Request targeting `develop` using `.github/PULL_REQUEST_TEMPLATE.md`.
-   - [x] Reviewed and approved (`Approve`) by at least one peer reviewer / RACI lead before merging.
+* **Performance:** Standard read endpoints (`GET /listings`) shall respond within 300ms (p95) under normal load.
+* **Concurrency & Data Integrity:** Stock reservation and courier claiming must enforce atomic transactions to prevent overselling or double-assignment (`HTTP 409 Conflict`).
+* **Security:** All state-changing endpoints require JWT Bearer authentication (`BearerAuth`) with strict Role-Based Access Control (Customer, Merchant, Courier, Admin).
+* **Reliability & Error Handling:** All API error responses must conform to RFC 7807 / RFC 9457 (`application/problem+json`).
+* **Usability:** Every listing must visibly display itemized contents and allergen warnings prior to checkout.
 
 ---
 
-### 2.2 Per-Story DoD Audit Table (`US-01` – `US-12`)
-
-| Story ID | User Story Title | SRS & NFR Spec (`FR`/`NFR`) | OpenAPI 3.1.0 Contract | Figma UI & User-Flow | C4 & UML Diagrams | Test Cases (`TC-*`) | PR & Peer Review | DoD Audit Result |
-|:---:|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **US-01** | Platform Admin Store Hygiene Approval | ✅ `FR-01` | ✅ `PATCH /admin/stores/{id}/approve` | ✅ `SCR-11` | ✅ `UC-01`, Class | ✅ `TC-INT-01` | ✅ Verified | **PASS** |
-| **US-02** | Approved Store Transparent Listing Creation | ✅ `FR-02` | ✅ `POST /listings` | ✅ `SCR-06..07` | ✅ `UC-02`, State | ✅ `TC-UNIT-01..03` | ✅ Verified | **PASS** |
-| **US-03** | Customer Proximity & Dietary Listing Discovery | ✅ `FR-03` | ✅ `GET /listings` | ✅ `SCR-01..02` | ✅ `UC-03`, C4-L3 | ✅ `TC-UI-01` | ✅ Verified | **PASS** |
-| **US-04** | Concurrency-Safe Checkout & HTTP 409 Lock | ✅ `FR-04` | ✅ `POST /orders` | ✅ `SCR-03..04` | ✅ `Seq-01 (409)` | ✅ `TC-INT-02` | ✅ Verified | **PASS** |
-| **US-05** | Store Order Prep & Customer Dynamic QR | ✅ `FR-04`, `FR-05` | ✅ `PATCH /orders/{id}/status` | ✅ `SCR-05`, `08` | ✅ `State-Order` | ✅ `TC-UNIT-04` | ✅ Verified | **PASS** |
-| **US-06** | Courier Delivery Pool & Atomic Claim (409) | ✅ `FR-06` | ✅ `POST /deliveries/{id}/claim` | ✅ `SCR-09` | ✅ `Seq-02 (409)` | ✅ `TC-INT-03` | ✅ Verified | **PASS** |
-| **US-07** | Doorstep Dynamic QR Proof Verification | ✅ `FR-07` | ✅ `POST /deliveries/{id}/verify-qr` | ✅ `SCR-10` | ✅ `Seq-02 (QR)` | ✅ `TC-UNIT-05..07` | ✅ Verified | **PASS** |
-| **US-08** | Delivered-Only Food Waste Rescued Metrics | ✅ `FR-08` | ✅ `GET /metrics/food-waste` | ✅ `SCR-01`, `12` | ✅ `UC-11`, Class | ✅ `TC-UNIT-08` | ✅ Verified | **PASS** |
-| **US-09** | ISO 25010 NFR & Quality-Measure Specs | ✅ `NFR-01..13` | ✅ RFC 7807 `Problem` | ✅ All Screens | ✅ `QAS-01..06` | ✅ All `TC-*` | ✅ Verified | **PASS** |
-| **US-10** | Figma UI/UX Prototype & 4 Actor User-Flows | ✅ `FR-01..09` | ✅ All Endpoints | ✅ `SCR-01..12` | ✅ 4 Flowcharts | ✅ `TC-UI-01` | ✅ Verified | **PASS** |
-| **US-11** | C4 Software Architecture & UML Suite | ✅ `ADR-01..04` | ✅ Full Alignment | ✅ Component Map | ✅ C4 L1-4 + 6 UML | ✅ Design Review | ✅ Verified | **PASS** |
-| **US-12** | Sprint 2 RACI, Agile Governance & Release | ✅ Rubric Rules | ✅ Version `0.2.0` | — | ✅ Kanban & RACI | ✅ Audit Sign-off | ✅ PR #16 Merged | **PASS** |
+## 4. External Interfaces
+* **API Contract Reference:** All RESTful endpoints, request/response schemas, security schemes, and error models are formally defined in [`api/openapi.yaml`](../../api/openapi.yaml) (OpenAPI 3.1.0, base URL: `https://api.rescuebite.local/v1`).
+* **Identity Provider:** External JWT Bearer token issuance and verification.
+* **Sandbox Payment Gateway:** Simulates payment authorization via `paymentToken` during checkout.
+* **Notification Service:** Delivers order preparation and doorstep delivery alerts to users.
 
 ---
 
-## 3. GitHub Actions CI Pipeline & Contract Verification Specification
-
-To automate contract linting, markdown verification, and unit/integration test execution on every Pull Request targeting `develop` and `main`, the following GitHub Actions workflow (`.github/workflows/ci-quality-gate.yml`) is defined:
-
-```yaml
-name: RescueBite Quality & OpenAPI Contract CI Gate
-
-on:
-  pull_request:
-    branches: [ main, develop ]
-  push:
-    branches: [ main, develop ]
-
-jobs:
-  openapi-and-quality-audit:
-    name: OpenAPI 3.1.0 Contract & Quality Audit
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Validate OpenAPI 3.1.0 Contract (Spectral CLI)
-        run: npx @stoplight/spectral-cli lint api/openapi.yaml --fail-severity=error
-
-      - name: Verify Sprint 1 & Sprint 2 Deliverable Artifacts Exist
-        run: |
-          test -f api/openapi.yaml
-          test -f docs/sprint1/SPRINT1_REPORT.md
-          test -f docs/sprint2/AGILE_AND_RACI_GOVERNANCE.md
-          test -f CONTRIBUTIONS.md
-          test -f README.md
-```
+## 5. Assumptions & Dependencies
+* **Assumptions:** Merchants accurately declare food weights, quantities, and allergens; customers and couriers have internet-enabled devices capable of displaying/scanning QR codes.
+* **Dependencies:** Availability of geolocation coordinates for radius filtering, sandbox payment gateway uptime for order creation, and adherence to the OpenAPI 3.1.0 specification across frontend and backend teams.
 
 ---
 
-## 4. Sprint 2 Quality & Contract Verification Report
+## 6. Domain Definitions (Glossary)
 
-| Verification Check | Tool / Method Executed | Target Artifact | Result | Notes & Evidence |
-|---|---|---|:---:|---|
-| **1. OpenAPI 3.1.0 Structural & Schema Validation** | OpenAPI 3.1.0 Schema Audit | `api/openapi.yaml` | **PASS (0 Errors)** | All 11 endpoints (`/listings`, `/orders`, `/deliveries/*`, `/admin/stores/*`, `/metrics/food-waste`) and 10 schemas validate cleanly. |
-| **2. Zero Mystery Box / Transparent Itemization Check** | Domain Rule Audit (`BR-01`, `BR-02`) | `api/openapi.yaml`, SRS, Figma `SCR-01..07` | **PASS** | `NewSurplusFoodListing.items` enforces `minItems: 1` with required `itemName`, `quantity`, `unit`, and `allergens`. |
-| **3. HTTP 409 Concurrency & RFC 7807 Problem Details Audit** | Error Catalog & Sequence Diagram Audit | `POST /orders`, `PATCH /orders/{id}/status`, `POST /deliveries/{id}/claim`, `POST /deliveries/{id}/verify-qr` | **PASS** | All 6 conflict codes (`LISTING_SOLD_OUT`, `PAYMENT_AUTHORIZATION_FAILED`, `INVALID_STATUS_TRANSITION`, `DELIVERY_ALREADY_CLAIMED`, `INVALID_QR_VERIFICATION`, `EXPIRED_DELIVERY_WINDOW`) return uniform RFC 7807 JSON. |
-| **4. Sprint 1 & Sprint 2 GitHub Traceability Audit** | GitHub Issue, Branch & PR History Review | Repository Issues & Pull Requests | **PASS** | Individual branches, Issue references, and peer-reviewed Pull Requests (including PR #16 for `SCRUM-02`) are preserved in git history. |
+| Term | Definition |
+|---|---|
+| **Transparent Surplus Listing** | A food listing that explicitly itemizes every food item (`items[]` with `minItems: 1`), quantity, unit, allergen list, and discounted price. Mystery/surprise boxes are strictly prohibited. |
+| **Available Listing** | A listing with `status = AVAILABLE`, `availableListingQuantity >= 1`, and an unexpired `[deliveryStart, deliveryEnd)` window. |
+| **Dual Quantity Model** | Separation between `initialListingQuantity` / `availableListingQuantity` (sellable bundle stock) and `items[].quantity` (exact item count inside each bundle). |
+| **Dynamic Single-Use QR Token** | An HMAC-signed `deliveryQrToken` generated at order placement (`PLACED`), valid only while `status = IN_DELIVERY` and within `[deliveryStart, deliveryEnd)`. Invalidated immediately upon `DELIVERED`. |
+| **Rescued Food Weight** | Cumulative `totalWeightKg` summed exclusively from orders in `DELIVERED` state. |
+
+---
+
+## 7. Business Rules (`BR-01` – `BR-08`)
+
+| Rule ID | Business Rule | Enforced At |
+|---|---|---|
+| **BR-01** | **Zero Mystery Box:** `POST /listings` must contain `items` with at least 1 explicit item (`minItems: 1`). | `api/openapi.yaml`, Listing Service |
+| **BR-02** | **Dual Quantity Model:** `initialListingQuantity` / `availableListingQuantity` tracks sellable bundle stock separately from per-bundle `items[].quantity`. | `api/openapi.yaml`, Listing Domain |
+| **BR-03** | **Store Approval Gate:** Only stores with `isApproved = true` may publish listings (`403 STORE_NOT_APPROVED`). | Store Guard, Listing Service |
+| **BR-04** | **Delivery Window Validity:** `deliveryEnd` must be strictly greater than `deliveryStart` and not in the past (`400 INVALID_PICKUP_INTERVAL`). | Request Validation |
+| **BR-05** | **Atomic Stock & Courier Concurrency Lock:** `POST /orders` decrements stock atomically (`409 LISTING_SOLD_OUT`), and `POST /deliveries/{id}/claim` assigns a single courier atomically (`409 DELIVERY_ALREADY_CLAIMED`). | Order & Delivery Repository Transactions |
+| **BR-06** | **Sequential Order Lifecycle:** Store preparation follows `PLACED -> PREPARING -> READY_FOR_COURIER` (`409 INVALID_STATUS_TRANSITION`). | Order State Machine |
+| **BR-07** | **Single-Use QR & Window Check:** `verify-qr` rejects reused/invalid tokens (`409 INVALID_QR_VERIFICATION`) or expired windows (`409 EXPIRED_DELIVERY_WINDOW`). | Delivery & QR Service |
+| **BR-08** | **Delivered-Only Impact Metrics:** `GET /metrics/food-waste` aggregates strictly `DELIVERED` orders (`CO2 = weight * 2.5`). | Metrics Service |
+
+---
+
+## 8. End-to-End Traceability Matrix
+
+| SRS FR | User Story | OpenAPI Operation | Figma Screen | Architecture / UML | Test Case ID |
+|---|---|---|---|---|---|
+| **FR-01** | `US-01` | `PATCH /admin/stores/{storeId}/approve` | `AdminPanel.png` | `c4-component.png`, `uml-class.png` | `TC-INT-01` |
+| **FR-02** | `US-02` | `POST /listings` | `CreateOffer.png` | `c4-component.png`, `uml-class.png` | `TC-UNIT-01..03` |
+| **FR-03** | `US-03` | `GET /listings`, `GET /listings/{id}` | `Home.png`, `OfferList.png` | `c4-component.png` | `TC-UI-01` |
+| **FR-04** | `US-04` | `POST /orders` | `OfferList.png`, `ClaimOffer.png` | `c4-component.png` (409 Lock) | `TC-INT-02` |
+| **FR-05** | `US-05` | `PATCH /orders/{orderId}/status` | `ClaimOffer.png` | `uml-class.png` (Order State) | `TC-UNIT-04` |
+| **FR-06** | `US-06` | `GET /deliveries/available`, `POST /deliveries/{id}/claim` | `ClaimOffer.png` | `c4-component.png` (409 Claim) | `TC-INT-03` |
+| **FR-07** | `US-07` | `POST /deliveries/{orderId}/verify-qr` | `ClaimOffer.png` | `c4-component.png` (QR Verify) | `TC-UNIT-05..07` |
+| **FR-08** | `US-08` | `GET /metrics/food-waste` | `Home.png`, `AdminPanel.png` | `uml-class.png` (`FoodWasteMetrics`) | `TC-UNIT-08` |
+| **FR-09** | `US-05` | `GET /orders/{orderId}` | `ClaimOffer.png` | `c4-container.png` (Notification) | `TC-UI-01` |

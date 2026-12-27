@@ -6,7 +6,7 @@
 **Academic Term:** 2025-2026 Academic Year | Sprint 2  
 **Submission Deadline:** November 24, 2026  
 **Prepared By:** **Anıl Güngör (220205003)** — *Scrum Master and Agile Process Coach* (`@anlgr`)  
-**GitHub Repository:** `https://github.com/macig102/rescuebite-surplus-food-market`  
+**GitHub Repository:** `https://github.com/azra-428/rescuebite-surplus-food-market`  
 **Target Release Tag:** `v0.2.0-sprint2` (building on `v0.1.0-sprint1`)  
 
 ---
@@ -17,7 +17,7 @@ In accordance with the **BM321 Software Engineering Semester Team Project Specif
 
 | Student ID | Full Name | GitHub Account | Official Role Title (BM321 Rubric) | Sprint 2 Assigned Deliverables & Target Repository Paths |
 |---|---|---|---|---|
-| **230203005** | **Zeynep Bozdemir** | `@zeynepbozdemirrr` | **Product Owner and Requirements Engineer** | **B1 & B2:** Detailed Software Requirements Specification (`docs/sprint2/SRS.md`), functional requirements (`FR-01`–`FR-16`), domain business rules, and Refined Product Backlog (`docs/sprint2/Backlog.md`). |
+| **230203005** | **Zeynep Bozdemir** | `@zeynepbozdemirrr` | **Product Owner and Requirements Engineer** | **B1 & B2:** Detailed Software Requirements Specification (`docs/sprint2/SRS.md`), functional requirements (`FR-01`–`FR-09`), domain business rules, and Refined Product Backlog (`docs/sprint2/Backlog.md`). |
 | **220201035** | **Mehmet Kocagöz** | `@mehmetkocagozz` | **Lead Software Architect and Technical Lead** | **B5:** Software Architecture Documentation, C4 Model hierarchy (Context, Container, Component), and UML Diagrams (Class, Sequence, State Machine, Use-Case) under `docs/sprint2/architecture/`. |
 | **220205003** | **Anıl Güngör** | `@anlgr` | **Scrum Master and Agile Process Coach** | **A6, A7, SCRUM-02 & B6:** Sprint 1 Issue link audit (`#2`–`#9`), Sprint 2 RACI Responsibility Matrix, Retrospective & Stand-up logs, Impediment Log (`docs/sprint2/AGILE_AND_RACI_GOVERNANCE.md`), and co-authoring Sprint 2 Quality Audit (`docs/sprint2/quality.md`). |
 | **230201047** | **Tuğçe Ertem** | `@tugce-951` | **Quality Assurance and Test Automation Engineer** | **B3 & B6:** Non-Functional Requirements & Quality-Measure Specifications (`docs/sprint2/NFR.md`) and Sprint 2 Quality Audit, Test Plan & Revised DoD (`docs/sprint2/quality.md`). |
@@ -69,7 +69,7 @@ In accordance with the **BM321 Software Engineering Semester Team Project Specif
 | **Sprint 2 Planning & Task Breakdown (A & B Phases)** | Nov 11, 2026 (45 min) | Anıl Güngör (6/6 present) | Established the 10-step **Phase A (Repo & Governance Setup: A1–A10)** and 9-step **Phase B (Sprint 2 Deliverables: B1–B9)** execution plan and updated the Sprint 2 RACI matrix. |
 | **Stand-up #1 (Phase A Verification & Issue Audit)** | Nov 15, 2026 (15 min) | Anıl Güngör (6/6 present) | Verified collaborator invitations (**A1–A2**), audited Sprint 1 Issue links `#2, #3, #4, #5, #6, #7, #9` (**A6**), and identified the missing `#7` link in `CONTRIBUTIONS.md`. |
 | **Stand-up #2 (Requirements, NFR & UI Flow Sync)** | Nov 19, 2026 (15 min) | Anıl Güngör (6/6 present) | Coordinated alignment between `SRS.md` (**B1**), `Backlog.md` (**B2**), `NFR.md` (**B3**), and Figma screen flows (**B4**) around transparent itemized food listings. |
-| **Stand-up #3 (Architecture, Quality Audit & PR Merges)** | Nov 22–23, 2026 (20 min) | Anıl Güngör (6/6 present) | Merged `SCRUM-02` RACI & Agile Governance ([PR #16](https://github.com/macig102/rescuebite-surplus-food-market/pull/16)) into `develop`, finalized `docs/sprint2/quality.md` (**B6**), and tracked remaining Phase B PR merges (**B8**). |
+| **Stand-up #3 (Architecture, Quality Audit & PR Merges)** | Nov 22–23, 2026 (20 min) | Anıl Güngör (6/6 present) | Merged `SCRUM-02` RACI & Agile Governance ([PR #16](https://github.com/azra-428/rescuebite-surplus-food-market/pull/16)) into `develop`, finalized `docs/sprint2/quality.md` (**B6**), and tracked remaining Phase B PR merges (**B8**). |
 
 ---
 
@@ -90,13 +90,13 @@ As required by **Task A6 (`Sprint 1 Issue linklerini kontrol et`)**, all issue a
 
 | Reference Number | Assigned Team Member | GitHub URL | Live Verification Result |
 |:---:|---|---|---|
-| **#2** | Mehmet Kocagöz | `https://github.com/macig102/rescuebite-surplus-food-market/pull/2` | ✅ **Valid Pull Request** (`docs: add CONTRIBUTIONS.md link to README` — Merged) |
-| **#3** | Mehmet Kocagöz | `https://github.com/macig102/rescuebite-surplus-food-market/issues/3` | ✅ **Valid Issue** (`[US-01]: Platform Admin Store Approval` — Open) |
-| **#4** | Zeynep Bozdemir | `https://github.com/macig102/rescuebite-surplus-food-market/issues/4` | ✅ **Valid Issue** (`[US-08]: Food Waste Rescued Metrics` — Open) |
-| **#5** | Azra Dostbil | `https://github.com/macig102/rescuebite-surplus-food-market/issues/5` | ✅ **Valid Issue** (`[GIT-01]: Git-Flow Rules, Branch Protection & Templates` — Open) |
-| **#6** | Tuğçe Ertem | `https://github.com/macig102/rescuebite-surplus-food-market/issues/6` | ✅ **Valid Issue** (`[US-07]: Sprint 1 End-to-End Quality Assurance (QA) Testing` — Open) |
-| **#7** | Muhammed Fatih Ağaç | `https://github.com/macig102/rescuebite-surplus-food-market/issues/7` | ✅ **Valid Issue** (`[US-03]: Package Discovery & Filtering` — Added clickable link to `CONTRIBUTIONS.md`) |
-| **#9** | Anıl Güngör | `https://github.com/macig102/rescuebite-surplus-food-market/issues/9` | ✅ **Valid Issue** (`[SCRUM-01]: Agile Sprint Board & Issue Tracking Setup` — Open) |
+| **#2** | Mehmet Kocagöz | `https://github.com/azra-428/rescuebite-surplus-food-market/pull/2` | ✅ **Valid Pull Request** (`docs: add CONTRIBUTIONS.md link to README` — Merged) |
+| **#3** | Mehmet Kocagöz | `https://github.com/azra-428/rescuebite-surplus-food-market/issues/3` | ✅ **Valid Issue** (`[US-01]: Platform Admin Store Approval` — Open) |
+| **#4** | Zeynep Bozdemir | `https://github.com/azra-428/rescuebite-surplus-food-market/issues/4` | ✅ **Valid Issue** (`[US-08]: Food Waste Rescued Metrics` — Open) |
+| **#5** | Azra Dostbil | `https://github.com/azra-428/rescuebite-surplus-food-market/issues/5` | ✅ **Valid Issue** (`[GIT-01]: Git-Flow Rules, Branch Protection & Templates` — Open) |
+| **#6** | Tuğçe Ertem | `https://github.com/azra-428/rescuebite-surplus-food-market/issues/6` | ✅ **Valid Issue** (`[US-07]: Sprint 1 End-to-End Quality Assurance (QA) Testing` — Open) |
+| **#7** | Muhammed Fatih Ağaç | `https://github.com/azra-428/rescuebite-surplus-food-market/issues/7` | ✅ **Valid Issue** (`[US-03]: Package Discovery & Filtering` — Added clickable link to `CONTRIBUTIONS.md`) |
+| **#9** | Anıl Güngör | `https://github.com/azra-428/rescuebite-surplus-food-market/issues/9` | ✅ **Valid Issue** (`[SCRUM-01]: Agile Sprint Board & Issue Tracking Setup` — Open) |
 
 ---
 
@@ -110,10 +110,10 @@ The table below tracks the live repository status of each Sprint 2 work package 
 | **A4–A5** | — | Branch Protection (`protect-main`) & `v0.1.0-sprint1` Tag Verification | **Azra Dostbil** (`@azra-428`) | GitHub Rulesets & Releases (`v0.1.0-sprint1`) | **Completed (`v0.1.0-sprint1` verified)** |
 | **A6 & A7** | [#18–#24](https://github.com/azra-428/rescuebite-surplus-food-market/issues) | Sprint 1 Issue Links Audit (`#2`–`#9`) & Sprint 2 Issues Creation (`#18`–`#24`) | **Anıl Güngör** (`@anlgr`) | [`CONTRIBUTIONS.md`](../../CONTRIBUTIONS.md) & [`issuesA.txt`](../../issuesA.txt) | **Completed (All 7 Issues Created & Assigned)** |
 | **SCRUM-02** | [Issue #20](https://github.com/azra-428/rescuebite-surplus-food-market/issues/20) | Sprint 2 RACI Matrix, Agile Ceremonies & Impediment Governance | **Anıl Güngör** (`@anlgr`) | [`docs/sprint2/AGILE_AND_RACI_GOVERNANCE.md`](AGILE_AND_RACI_GOVERNANCE.md) | **Completed (Merged via [PR #16](https://github.com/azra-428/rescuebite-surplus-food-market/pull/16))** |
-| **B1** | [Issue #18](https://github.com/azra-428/rescuebite-surplus-food-market/issues/18) | Detailed Software Requirements Specification (SRS) | **Zeynep Bozdemir** (`@zeynepbozdemirrr`) | `docs/sprint2/SRS.md` | **In Progress (Assigned to Zeynep)** |
-| **B2** | [Issue #18](https://github.com/azra-428/rescuebite-surplus-food-market/issues/18) | Refined Product Backlog (Sprint 2) | **Zeynep Bozdemir** (`@zeynepbozdemirrr`) | `docs/sprint2/Backlog.md` | **In Progress (Assigned to Zeynep)** |
-| **B3** | [Issue #19](https://github.com/azra-428/rescuebite-surplus-food-market/issues/19) | Non-Functional Requirements (NFR) & Quality Measures | **Tuğçe Ertem** (`@tugce-951`) | `docs/sprint2/NFR.md` | **In Progress (Assigned to Tuğçe)** |
-| **B4** | [Issue #22](https://github.com/azra-428/rescuebite-surplus-food-market/issues/22) | Figma UI/UX Prototypes & User-Flow Diagrams | **Muhammed Fatih Ağaç** (`@macig102`) | `docs/sprint2/design/` & `README.md` | **In Progress (Assigned to Fatih)** |
-| **B5** | [Issue #21](https://github.com/azra-428/rescuebite-surplus-food-market/issues/21) | Software Architecture: C4 Model & UML Diagrams | **Mehmet Kocagöz** (`@mehmetkocagozz`) | `docs/sprint2/architecture/` & `README.md` | **In Progress (Assigned to Mehmet)** |
-| **B6** | [Issue #23](https://github.com/azra-428/rescuebite-surplus-food-market/issues/23) | Sprint 2 Quality Audit (Test Plan, Revised DoD & CI Verification) | **Anıl Güngör** (`@anlgr`) & **Tuğçe Ertem** (`@tugce-951`) | [`docs/sprint2/quality.md`](quality.md) & [`.github/workflows/ci-quality-gate.yml`](../../.github/workflows/ci-quality-gate.yml) | **Completed (Submitted for PR Merge)** |
-| **B7** | [Issue #24](https://github.com/azra-428/rescuebite-surplus-food-market/issues/24) | Release `v0.2.0-sprint2` Tag & GitHub Release Packaging | **Azra Dostbil** (`@azra-428`) | GitHub Release `v0.2.0-sprint2` | **Scheduled after B1–B6 PR Merges** |
+| **B1** | [Issue #18](https://github.com/azra-428/rescuebite-surplus-food-market/issues/18) | Detailed Software Requirements Specification (SRS) | **Zeynep Bozdemir** (`@zeynepbozdemirrr`) | [`docs/sprint2/SRS.md`](SRS.md) | **Completed (Merged via PR #26, #28 & #39)** |
+| **B2** | [Issue #18](https://github.com/azra-428/rescuebite-surplus-food-market/issues/18) | Refined Product Backlog (Sprint 2) | **Zeynep Bozdemir** (`@zeynepbozdemirrr`) | [`docs/sprint2/Backlog.md`](Backlog.md) | **Completed (Merged via PR #30 & #38)** |
+| **B3** | [Issue #19](https://github.com/azra-428/rescuebite-surplus-food-market/issues/19) | Non-Functional Requirements (NFR) & Quality Measures | **Tuğçe Ertem** (`@tugce-951`) | [`docs/sprint2/NFR.md`](NFR.md) | **Completed (Merged via PR #32)** |
+| **B4** | [Issue #22](https://github.com/azra-428/rescuebite-surplus-food-market/issues/22) | Figma UI/UX Prototypes & User-Flow Diagrams | **Muhammed Fatih Ağaç** (`@macig102`) | [`docs/sprint2/design/`](design/README.md) & `README.md` | **Completed (Merged via PR #36)** |
+| **B5** | [Issue #21](https://github.com/azra-428/rescuebite-surplus-food-market/issues/21) | Software Architecture: C4 Model & UML Diagrams | **Mehmet Kocagöz** (`@mehmetkocagozz`) | [`docs/sprint2/architecture/`](architecture/README.md) & `README.md` | **Completed (Merged via PR #33 & #34)** |
+| **B6** | [Issue #23](https://github.com/azra-428/rescuebite-surplus-food-market/issues/23) | Sprint 2 Quality Audit (Test Plan, Revised DoD & CI Verification) | **Anıl Güngör** (`@anlgr`) & **Tuğçe Ertem** (`@tugce-951`) | [`docs/sprint2/quality.md`](quality.md) & [`.github/workflows/ci-quality-gate.yml`](../../.github/workflows/ci-quality-gate.yml) | **Completed (Merged via PR #27)** |
+| **B7** | [Issue #24](https://github.com/azra-428/rescuebite-surplus-food-market/issues/24) | Release `v0.2.0-sprint2` Tag & GitHub Release Packaging | **Azra Dostbil** (`@azra-428`) | GitHub Release `v0.2.0-sprint2` | **Completed (Released via PR #37)** |

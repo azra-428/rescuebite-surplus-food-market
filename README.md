@@ -41,6 +41,13 @@
 - 🔁 **UML State Machine Diagram:** [`docs/sprint2/architecture/uml-state-machine.png`](docs/sprint2/architecture/uml-state-machine.png)
 - 🏷️ **Latest Release:** `v0.3.1-sprint3`
 ---
+## 📦 Sprint 2 Deliverables & Release
+- **Release Tag:** [v0.2.0-sprint2](https://github.com/azra-428/rescuebite-surplus-food-market/releases/tag/v0.2.0-sprint2)
+- **Software Requirements Specification (SRS):** [`docs/sprint2/SRS.md`](docs/sprint2/SRS.md)
+- **Product Backlog:** [`docs/sprint2/Backlog.md`](docs/sprint2/Backlog.md)
+- **Non-Functional Requirements (NFR):** [`docs/sprint2/NFR.md`](docs/sprint2/NFR.md)
+- **Quality Audit & Test Plan:** [`docs/sprint2/quality.md`](docs/sprint2/quality.md)
+- **Agile & RACI Governance:** [`docs/sprint2/AGILE_AND_RACI_GOVERNANCE.md`](docs/sprint2/AGILE_AND_RACI_GOVERNANCE.md)
 
 ## 🚀 Run, Demo & Test Instructions
 
